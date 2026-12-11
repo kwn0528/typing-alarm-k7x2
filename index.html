@@ -274,7 +274,6 @@
       .volume-row { display: flex; align-items: center; gap: 12px; }
       .volume-row .vol-min, .volume-row .vol-max { font-size: 0.8rem; color: var(--ink-soft); white-space: nowrap; }
       input[type="range"] { flex: 1; min-width: 0; height: 36px; accent-color: var(--accent); cursor: pointer; }
-      .volume-note { margin: 6px 0 0; color: var(--ink-soft); font-size: 0.88rem; line-height: 1.55; }
       .preview-row { display: flex; align-items: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
       .btn-preview { background: var(--surface-2); color: var(--ink); border-color: var(--line); font-size: 0.95rem; }
       .btn-preview.playing { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
@@ -294,38 +293,6 @@
       }
       .seg-btn small { display: block; font-size: 0.76rem; font-weight: 600; opacity: 0.85; }
       .seg-btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
-      .seg-note { margin: 6px 0 0; color: var(--ink-soft); font-size: 0.86rem; line-height: 1.55; }
-      /* ---- 寝る前チェック ---- */
-      .check-list { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 10px; }
-      .check-list li {
-        display: flex; gap: 12px; align-items: flex-start;
-        background: var(--surface-2); border-radius: 12px; padding: 12px 14px;
-        font-size: 0.93rem; line-height: 1.55;
-      }
-      .check-list .num {
-        flex: none; width: 28px; height: 28px; border-radius: 50%;
-        background: var(--accent); color: var(--accent-ink);
-        display: grid; place-items: center; font-weight: 800; font-size: 0.9rem; margin-top: 1px;
-      }
-      .check-list strong { display: block; font-size: 0.95rem; }
-      .limit-note {
-        margin-top: 16px; border: 2px solid var(--bad); border-radius: 12px;
-        padding: 14px 16px; font-size: 0.9rem; line-height: 1.65;
-      }
-      .limit-note strong { color: var(--bad); }
-      /* ---- 注意書き ---- */
-      .notice {
-        margin-top: 22px;
-        border: 1px solid var(--line);
-        border-radius: 14px;
-        padding: 16px 18px;
-        color: var(--ink-soft);
-        font-size: 0.88rem;
-        background: var(--surface);
-      }
-      .notice h2 { margin: 0 0 6px; font-size: 0.95rem; color: var(--ink); }
-      .notice ul { margin: 6px 0 0; padding-left: 1.2em; }
-      .notice li { margin: 3px 0; }
       /* ---- 鳴動画面 ---- */
       .ring {
         position: fixed;
@@ -426,37 +393,12 @@
       .wake-status.unsupported .dot { background: #d99a06; }
       .wake-status strong { display: block; font-size: 0.93rem; }
       .wake-retry { margin-top: 8px; }
-      /* ---- ガイド付き就寝前テスト ---- */
-      .guide-steps { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; }
-      .guide-steps li { display: flex; gap: 12px; align-items: flex-start; background: var(--surface-2); border-radius: 12px; padding: 12px 14px; font-size: 0.93rem; line-height: 1.55; }
-      .guide-steps .st { flex: none; min-width: 64px; text-align: center; font-size: 0.78rem; font-weight: 800; border-radius: 999px; padding: 3px 8px; margin-top: 2px; background: var(--surface); border: 1px solid var(--line); color: var(--ink-soft); }
-      .guide-steps li.done .st { background: var(--good); color: #fff; border-color: transparent; }
-      .confirm-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
-      .confirm-list label { display: flex; gap: 12px; align-items: flex-start; background: var(--surface); border: 2px solid var(--line); border-radius: 12px; padding: 12px 14px; font-size: 0.93rem; line-height: 1.55; cursor: pointer; min-height: 48px; }
-      .confirm-list input[type="checkbox"] { flex: none; width: 24px; height: 24px; min-height: 24px; margin: 2px 0 0; accent-color: var(--accent); cursor: pointer; }
-      .confirm-list label:has(input:checked) { border-color: var(--good); }
-      .ready-result { margin-top: 14px; border-radius: 12px; padding: 14px 16px; font-size: 0.93rem; line-height: 1.6; background: var(--surface-2); border: 1px solid var(--line); }
-      .ready-result.ready { border: 2px solid var(--good); }
-      .ready-result strong { display: block; font-size: 1rem; margin-bottom: 2px; }
-      .home-steps { margin: 8px 0 0; padding-left: 1.3em; font-size: 0.93rem; line-height: 1.65; }
-      .home-steps li { margin: 5px 0; }
       /* ---- 鳴動画面の強化 ---- */
       .ring.show { animation: ringBg 4.5s ease-in-out infinite alternate; }
       @keyframes ringBg { from { background: var(--ring-bg); } to { background: var(--ring-bg-2); } }
       @media (prefers-reduced-motion: reduce) { .ring.show { animation: none; } }
       .ring .ring-late { display: none; text-align: center; margin: 10px auto 0; max-width: 440px; background: #5c1a1a; color: #ffe1e1; border-radius: 10px; padding: 10px 14px; font-size: 0.95rem; font-weight: 700; line-height: 1.5; }
       .ring .ring-late.show { display: block; }
-      /* ---- バックグラウンド警告（最重要） ---- */
-      .bg-warning {
-        margin-top: 18px; border: 3px solid var(--bad); border-radius: 16px;
-        background: #fdf0f0; color: #5c1218; padding: 16px 18px;
-        font-size: 0.95rem; line-height: 1.65;
-      }
-      @media (prefers-color-scheme: dark) { .bg-warning { background: #331418; color: #ffd9dc; } }
-      .bg-warning .bw-title { font-size: 1.12rem; font-weight: 800; color: var(--bad); margin: 0 0 6px; line-height: 1.4; }
-      .bg-warning ul { margin: 6px 0 0; padding-left: 1.25em; }
-      .bg-warning li { margin: 4px 0; }
-      .bg-warning .bw-foot { margin: 10px 0 0; font-weight: 700; }
       /* ---- 画面を暗くする（疑似画面オフ） ---- */
       .btn-blackout {
         width: 100%;
@@ -469,7 +411,6 @@
       @media (prefers-color-scheme: dark) {
         .btn-blackout { background: #000000; border-color: var(--line); color: #f2f2f2; }
       }
-      .blackout-note { margin: 10px 0 0; color: var(--ink-soft); font-size: 0.88rem; line-height: 1.6; }
       .blackout {
         position: fixed;
         /* ビューポートの端ぴったりではなく少しはみ出させて覆う：
@@ -506,17 +447,6 @@
         <div class="clock"><span id="clockMain">--:--</span><span class="sec" id="clockSec">--</span></div>
       </div>
 
-      <div class="bg-warning" role="alert" aria-labelledby="bgWarnTitle">
-        <p class="bw-title" id="bgWarnTitle">⚠ バックグラウンドでは確実に鳴りません</p>
-        <p style="margin:0">この目覚ましが鳴るのは、<strong>このページが画面の一番前に表示され、画面がついている間だけ</strong>です。次のことをすると、時刻になっても鳴らないか、このページに戻るまで遅れて鳴ります。</p>
-        <ul>
-          <li><strong>他のアプリに切り替える</strong>（LINEやSafariの別タブなども含みます）</li>
-          <li><strong>画面をロックする・画面が消える</strong></li>
-          <li><strong>ページやブラウザを閉じる</strong></li>
-        </ul>
-        <p class="bw-foot">寝るときは、このページを前面に表示したまま、画面をつけた状態で充電してください。明るさが気になる場合は、下の「画面を暗くする」で真っ黒にできます（画面自体はついたままです）。絶対に寝坊できない日は、必ず標準の時計アプリも併用してください。</p>
-      </div>
-
       <div class="next-banner" id="nextBanner" role="status">
         <div class="nb-label">次のアラーム</div>
         <div class="nb-main" id="nextMain">セットされていません</div>
@@ -534,14 +464,11 @@
 
       <section class="card" aria-labelledby="blackoutHeading">
         <h2 id="blackoutHeading">画面を暗くする</h2>
-        <p class="hint">寝るときに画面の明るさが気になる場合は、こちらで画面全体を真っ黒にできます。アラームはセットされたまま、画面スリープ防止もそのまま維持されます。</p>
         <button type="button" class="btn-blackout" id="blackoutBtn">画面を暗くする</button>
-        <p class="blackout-note"><strong>これは本当の画面オフではありません。</strong>ページは前面に表示されたまま、画面もついたままです。ただ、表示を真っ黒にすることで発光を抑えます。特に有機EL（OLED）の画面では黒い部分がほとんど光らないため、光がかなり減ります。液晶（LCD）ではバックライトが残るため、暗さの効果は小さめです。真っ黒な画面を<strong>タップすると、すぐに通常の画面に戻ります</strong>。アラームの時刻になると、暗転は自動で解除されて鳴動・文字入力画面が表示されます。画面をつけたままになるので、<strong>充電しながらの使用を推奨します</strong>。<br />暗転中は省電力のため、時計の毎秒表示やアニメーションを止め、アラーム時刻のチェックだけを最小限（約1秒に1回）続けます。戻ると通常表示に復帰します。<br /><strong>ページの外側のバーについて：</strong>暗転で真っ黒になるのはこのページの表示範囲だけです。画面の上下にあるアプリやブラウザ側のバー（Museアプリの枠、Safariのバーなど）は、Webページ側からは消したり黒くしたりできません。iPhoneで下の手順どおりホーム画面に追加し、Webアプリとして開くとブラウザのバーは減らせますが、ステータスバー（時計・電池の表示）やホームインジケーターは端末側の表示として残ることがあります。</p>
       </section>
 
       <section class="card" aria-labelledby="listHeading">
         <h2 id="listHeading">アラーム</h2>
-        <p class="hint">時刻になると柔らかい音が小さく鳴り始め、画面に出た文章を正確に打ち込むまで止まりません。繰り返しのアラームは、解除すると次の回の時刻に自動でセットされます。もう一度鳴らしたいときは、アラームをもう1つ追加してください（例：平日 7:00 と 7:10）。</p>
         <div class="preset-row">
           <button type="button" class="btn-preset" id="presetWeekdayBtn">月〜金 7:00 のアラームを追加</button>
           <button type="button" class="btn-add" id="addBtn">＋ アラームを追加</button>
@@ -559,10 +486,9 @@
           </div>
           <div class="volume-row">
             <span class="vol-min">小さい</span>
-            <input type="range" id="volumeSlider" min="5" max="100" step="1" value="30" aria-describedby="volumeNote" />
+            <input type="range" id="volumeSlider" min="5" max="100" step="1" value="30" />
             <span class="vol-max">大きい</span>
           </div>
-          <p class="volume-note" id="volumeNote">音はごく小さく始まり、選んだ速さでゆっくりこの音量まで上がります。アプリ側で上限を決めていますが、最終的な大きさはスマホ本体の音量で決まります。初期設定は小さめの30%です。</p>
 
           <div class="seg-block">
             <span class="field-label" id="strengthLabel">音の強さ</span>
@@ -571,7 +497,6 @@
               <button type="button" class="seg-btn" data-strength="standard" aria-pressed="true">標準<small>今までの上限</small></button>
               <button type="button" class="seg-btn" data-strength="strong" aria-pressed="false">しっかり<small>気づきやすさ優先</small></button>
             </div>
-            <p class="seg-note" id="strengthNote">「しっかり」は上限を上げて気づきやすくします。それでも耳元で爆音になるような音量にはしません。必ず「音を試す」で確認してください。</p>
           </div>
 
           <div class="seg-block">
@@ -581,54 +506,17 @@
               <button type="button" class="seg-btn" data-fade="normal" aria-pressed="false">ふつう<small>約12秒で最大</small></button>
               <button type="button" class="seg-btn" data-fade="fast" aria-pressed="false">はやく<small>約5秒で最大</small></button>
             </div>
-            <p class="seg-note">気づきにくいと感じたら「はやく」＋「しっかり」の組み合わせが一番早く大きく鳴ります。</p>
           </div>
 
           <div class="preview-row">
             <button type="button" class="btn-preview" id="previewBtn" aria-pressed="false">▶ 音を試す（約4秒）</button>
-            <span class="preview-status" id="previewStatus" role="status">寝る前に、選んだ強さで実際の最大音量を確認できます。</span>
+            <span class="preview-status" id="previewStatus" role="status"></span>
           </div>
           <div class="test-row">
             <button type="button" class="btn-test" id="testBtn">10秒後にテスト</button>
-            <span class="test-status" id="testStatus" role="status">文字入力での解除を試せます。</span>
+            <span class="test-status" id="testStatus" role="status"></span>
           </div>
         </div>
-      </section>
-
-      <section class="card" aria-labelledby="checkHeading">
-        <h2 id="checkHeading">寝る前のガイド付きテスト</h2>
-        <p class="hint">寝る前にこの順で試してください。実際に鳴る条件で試すことが一番の対策です。繰り返しますが、<strong>他のアプリに切り替える・画面をロックする・ページを閉じると、鳴らないか遅れます。</strong>このページを前面に、画面をつけたままにしてください。</p>
-        <ol class="guide-steps">
-          <li id="guideStepPreview"><span class="st">未実施</span><div><strong>手順1：選んだ強さで「音を試す」</strong><br />上の「音の設定」で強さと速さを決め、「▶ 音を試す」を押してください。今の消音・集中モードの状態のまま聞こえるか確かめるのが大切です。</div></li>
-          <li id="guideStepTest"><span class="st">未実施</span><div><strong>手順2：「10秒後にテスト」で本番どおり鳴らす</strong><br />上の「10秒後にテスト」を押し、鳴動画面と文字入力での解除まで通して試してください。</div></li>
-          <li><span class="st">確認</span><div><strong>手順3：下の5つを確認してチェック</strong><br />すべて終わると準備状況が表示されます。チェックはこの画面の中だけのもので、保存も送信もされません。</div></li>
-        </ol>
-        <ul class="confirm-list">
-          <li><label><input type="checkbox" id="chkSilent" /><span><strong>消音・集中モードのままで試聴音が聞こえた</strong><br />聞こえなかった場合は、集中モードの設定や本体音量を見直してください。Webアプリ側からは突破できません。</span></label></li>
-          <li><label><input type="checkbox" id="chkVolume" /><span><strong>スマホ本体のメディア音量を上げた</strong><br />側面ボタンで、試聴音がはっきり聞こえる大きさにしました。</span></label></li>
-          <li><label><input type="checkbox" id="chkForeground" /><span><strong>このページを前面に表示したままにする</strong><br />他のアプリへ切り替えず、ページも閉じません。</span></label></li>
-          <li><label><input type="checkbox" id="chkCharging" /><span><strong>充電ケーブルをつないだ</strong><br />画面をつけたまま一晩置くため、電池切れ防止に必須です。画面保持は電池を多く使います。</span></label></li>
-          <li><label><input type="checkbox" id="chkBackup" /><span><strong>標準の時計アプリにもアラームを設定した</strong><br />大事な起床の保険として、同じ時刻か数分後に設定しました。</span></label></li>
-        </ul>
-        <div class="ready-result" id="readyResult" role="status">
-          <strong id="readyTitle">準備状況：まだ途中です</strong>
-          <span id="readyText">手順1・2と5つの確認がそろうと、ここに結果が出ます。</span>
-        </div>
-        <div class="limit-note">
-          <strong>正直にお伝えします：</strong>このWebアプリは、スマホ本体の音量を勝手に最大にしたり、消音モードや集中モード（おやすみモード等）を突破して鳴らしたりはできません。ページを閉じた後や、他のアプリ表示中・画面ロック中に確実に動かすこともできません。上のテストをすべて終えても「どんな設定でも必ず鳴る」保証にはなりません。大事な起床では標準の時計アプリとの併用をお願いします。
-        </div>
-      </section>
-
-      <section class="card" aria-labelledby="homeHeading">
-        <h2 id="homeHeading">iPhone：ホーム画面に追加すると開きやすくなります</h2>
-        <p class="hint">ホーム画面に追加しても、Webアプリであることに変わりはありません。バックグラウンドで確実に鳴るようにはなりませんが、寝る前にワンタップで前面に開けるようになります。</p>
-        <ol class="home-steps">
-          <li>Safariでこのページを開き、下（または上）の<strong>共有ボタン</strong>を押す</li>
-          <li>メニューの<strong>「ホーム画面に追加」</strong>を選ぶ</li>
-          <li>名前を確認して<strong>「追加」</strong>を押す</li>
-          <li>寝る前はホーム画面のアイコンから開き、<strong>そのまま前面に表示して</strong>充電する</li>
-        </ol>
-        <p class="hint" style="margin-top:10px">メニューの位置や文言、音や画面保持の挙動はiOSのバージョンによって異なることがあります。追加後に一度「10秒後にテスト」で鳴るか確認してください。</p>
       </section>
 
       <div class="done-banner" id="doneBanner" role="status">
@@ -636,15 +524,6 @@
         <p id="doneDetail">アラームを解除しました。</p>
       </div>
 
-      <section class="notice" aria-labelledby="noticeHeading">
-        <h2 id="noticeHeading">使う前に</h2>
-        <ul>
-          <li><strong>バックグラウンドでは確実に鳴りません。</strong>このページが前面に表示され、画面がついている間だけが動作条件です。他のアプリに切り替える、画面をロックする、ページを閉じる——いずれも、鳴らないか、このページに戻るまで遅れる原因になります。就寝前に充電しながら、前面に開いたままにしてください。</li>
-          <li>絶対に寝坊できない日は、この目覚ましだけに頼らず、端末標準の時計アプリのアラームと併用してください。</li>
-          <li>音はこのページの中で鳴ります。アプリ側の強さ・音量は本体音量の範囲内での調整です。本体の音量を上げること、消音・集中モードの影響を受けないことは、Webアプリにはできません。就寝前に「音を試す」で、選んだ強さが実際に聞こえるか確認してください。</li>
-          <li>設定（時刻・繰り返し・ラベル・音量など）は、この端末のブラウザの中にだけ保存され、どこにも送信されません。</li>
-        </ul>
-      </section>
     </main>
 
     <!-- 画面を暗くするオーバーレイ（真っ黒・タップで戻る） -->
@@ -725,13 +604,6 @@
         var wakeStatusTitle = document.getElementById("wakeStatusTitle");
         var wakeStatusText = document.getElementById("wakeStatusText");
         var wakeRetryBtn = document.getElementById("wakeRetryBtn");
-        var guideStepPreview = document.getElementById("guideStepPreview");
-        var guideStepTest = document.getElementById("guideStepTest");
-        var readyResult = document.getElementById("readyResult");
-        var readyTitle = document.getElementById("readyTitle");
-        var readyText = document.getElementById("readyText");
-        var chkIds = ["chkSilent", "chkVolume", "chkForeground", "chkCharging", "chkBackup"];
-        var chkEls = chkIds.map(function (id) { return document.getElementById(id); });
 
         var alarms = [];
         var ringing = false;
@@ -1261,13 +1133,13 @@
           previewBtn.textContent = "■ 試聴を止める";
           previewBtn.classList.add("playing");
           previewBtn.setAttribute("aria-pressed", "true");
-          previewStatus.textContent = "最大音量で試聴中… 本番はこの音量まで選んだ速さでゆっくり上がります。";
+          previewStatus.textContent = "最大音量で試聴中…";
           playChime(getPeakGain());
           previewTimer = setInterval(function () { playChime(getPeakGain()); }, 2600);
           previewTimeout = setTimeout(function () {
             stopPreview();
-            previewDone = true; updateReadiness();
-            previewStatus.textContent = "試聴が終わりました。この音量でよければ、そのままお使いください。（手順1 完了）";
+            previewDone = true;
+            previewStatus.textContent = "試聴が終わりました。";
           }, 4200);
         }
         previewBtn.addEventListener("click", function () {
@@ -1280,7 +1152,7 @@
           if (ringing) return;
           primeAudio(); requestWakeLock();
           if (testTimeout) clearTimeout(testTimeout);
-          testStatus.textContent = "テスト：10秒後に鳴ります。このまま画面を切り替えずにお待ちください。";
+          testStatus.textContent = "テスト：10秒後に鳴ります。";
           testTimeout = setTimeout(function () {
             testTimeout = null;
             if (!ringing) startRinging(null, true, 0);
@@ -1434,31 +1306,6 @@
           });
         }
 
-        /* ---------- 就寝前ガイドの準備状況（保存しない） ---------- */
-        function updateReadiness() {
-          function setStep(el, done) {
-            el.classList.toggle("done", done);
-            el.querySelector(".st").textContent = done ? "完了 ✓" : "未実施";
-          }
-          setStep(guideStepPreview, previewDone);
-          setStep(guideStepTest, testDone);
-          var checked = chkEls.filter(function (c) { return c && c.checked; }).length;
-          var total = (previewDone ? 1 : 0) + (testDone ? 1 : 0) + checked;
-          readyResult.classList.remove("ready");
-          if (previewDone && testDone && checked === 5) {
-            readyResult.classList.add("ready");
-            readyTitle.textContent = "準備状況：できる対策はそろいました";
-            readyText.textContent = "試聴・テスト・5つの確認が完了しています。ただし、これは「必ず鳴る」保証ではありません。他のアプリに切り替える・画面をロックする・ページを閉じると鳴らないか遅れます。このページを前面に、画面をつけたまま充電してください。";
-          } else {
-            readyTitle.textContent = "準備状況：あと " + (7 - total) + " 項目です";
-            var missing = [];
-            if (!previewDone) missing.push("手順1の試聴");
-            if (!testDone) missing.push("手順2の10秒テスト");
-            if (checked < 5) missing.push("確認チェック " + checked + " / 5");
-            readyText.textContent = "残り：" + missing.join("、") + "。すべてそろっても保証にはなりませんが、気づける可能性が一番上がります。";
-          }
-        }
-        chkEls.forEach(function (c) { if (c) c.addEventListener("change", updateReadiness); });
 
         /* ---------- 鳴動とタイピング解除 ---------- */
         function renderChallenge(typed) {
@@ -1481,7 +1328,6 @@
           setAudioSessionPlayback();
           repairAudio();
           stopPreview();
-          previewStatus.textContent = "寝る前に、選んだ強さで実際の最大音量を確認できます。";
           ringing = true;
           ringingAlarmId = alarm ? alarm.id : null;
           ringingIsTest = !!isTest;
@@ -1530,7 +1376,7 @@
           if (vibrateTimer) { clearInterval(vibrateTimer); vibrateTimer = null; }
           stopSound();
           stopPreview();
-          if (wasTest) { testDone = true; testStatus.textContent = "テスト完了。文字入力で解除できました。（手順2 完了）"; updateReadiness(); }
+          if (wasTest) { testDone = true; testStatus.textContent = "テスト完了。文字入力で解除できました。"; }
           if (navigator.vibrate) { try { navigator.vibrate(0); } catch (e) {} }
           ringScreen.classList.remove("show");
           document.body.style.overflow = "";
@@ -1647,7 +1493,6 @@
         updateVolumeUI();
         renderAlarms();
         updateWakeUI();
-        updateReadiness();
         tick();
         setTickIntervalMs(250);
       })();
