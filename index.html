@@ -498,6 +498,7 @@
               <button type="button" class="seg-btn" data-sound-type="birds" aria-pressed="false">鳥のさえずり<small>小鳥の鳴き声風</small></button>
               <button type="button" class="seg-btn" data-sound-type="beep" aria-pressed="false">電子音<small>ピッという電子音</small></button>
               <button type="button" class="seg-btn" data-sound-type="bell" aria-pressed="false">ベル<small>目覚まし時計風</small></button>
+              <button type="button" class="seg-btn" data-sound-type="tone528" aria-pressed="false">528Hz<small>ソルフェジオ・やさしい響き</small></button>
             </div>
           </div>
 
@@ -641,7 +642,7 @@
 
         var STRENGTH_CAPS = { gentle: 0.10, standard: 0.22, strong: 0.40 };
         var FADE_DURATIONS = { slow: 25000, normal: 12000, fast: 5000 };
-        var SOUND_TYPES = { chime: true, birds: true, beep: true, bell: true };
+        var SOUND_TYPES = { chime: true, birds: true, beep: true, bell: true, tone528: true };
         var soundType = "chime";
         var soundStrength = "standard";
         var fadeSpeed = "slow";
@@ -1166,10 +1167,27 @@
           bellTone(t, 660, 1.5, peak * 0.8);
           bellTone(t + 0.9, 660, 1.6, peak);
         }
+        /* 528Hz：528Hzを基音に、5度・オクターブなどを重ねたやさしい和音の繰り返し */
+        function play528(peak) {
+          if (!audioCtx) return;
+          var t = audioCtx.currentTime + 0.02;
+          var strong = soundStrength === "strong";
+          var base = strong ? peak * 0.58 : peak * 0.68;
+          toneOnce(t, 528, 2.45, base);
+          toneOnce(t, 1056, 2.45, base * 0.28);
+          toneOnce(t + 0.55, 660, 1.7, base * 0.62);
+          toneOnce(t + 1.1, 792, 1.45, base * 0.66);
+          toneOnce(t + 1.65, 1056, 0.95, base * 0.58);
+          if (strong) {
+            toneOnce(t + 0.55, 1320, 1.7, peak * 0.14);
+            toneOnce(t + 1.1, 1584, 1.45, peak * 0.12);
+          }
+        }
         function playSound(peak) {
           if (soundType === "birds") playBirds(peak);
           else if (soundType === "beep") playBeep(peak);
           else if (soundType === "bell") playBell(peak);
+          else if (soundType === "tone528") play528(peak);
           else playChime(peak);
         }
         function beepPattern() {
