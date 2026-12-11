@@ -494,11 +494,11 @@
           <div class="seg-block" style="margin-top:4px">
             <span class="field-label" id="soundTypeLabel">音の種類</span>
             <div class="seg-row two-col" role="group" aria-labelledby="soundTypeLabel">
-              <button type="button" class="seg-btn" data-sound-type="chime" aria-pressed="true">やさしいチャイム<small>今までの音</small></button>
-              <button type="button" class="seg-btn" data-sound-type="birds" aria-pressed="false">鳥のさえずり<small>小鳥の鳴き声風</small></button>
-              <button type="button" class="seg-btn" data-sound-type="beep" aria-pressed="false">電子音<small>ピッという電子音</small></button>
-              <button type="button" class="seg-btn" data-sound-type="bell" aria-pressed="false">ベル<small>目覚まし時計風</small></button>
-              <button type="button" class="seg-btn" data-sound-type="tone528" aria-pressed="false">528Hz<small>ソルフェジオ・やさしい響き</small></button>
+              <button type="button" class="seg-btn" data-sound-type="pure528" aria-pressed="false">528Hz・純音<small>澄んだ一本の音</small></button>
+              <button type="button" class="seg-btn" data-sound-type="bowl528" aria-pressed="false">528Hz・シンギングボウル<small>ゆっくり揺れて長く響く</small></button>
+              <button type="button" class="seg-btn" data-sound-type="piano528" aria-pressed="false">528Hz・ピアノ<small>鳴ってだんだん消えていく</small></button>
+              <button type="button" class="seg-btn" data-sound-type="chime528" aria-pressed="false">528Hz・チャイム<small>528Hz系の音を順に鳴らす</small></button>
+              <button type="button" class="seg-btn" data-sound-type="organ528" aria-pressed="true">528Hz・オルガン<small>倍音を重ねた荘厳な響き</small></button>
             </div>
           </div>
 
@@ -642,8 +642,8 @@
 
         var STRENGTH_CAPS = { gentle: 0.10, standard: 0.22, strong: 0.40 };
         var FADE_DURATIONS = { slow: 25000, normal: 12000, fast: 5000 };
-        var SOUND_TYPES = { chime: true, birds: true, beep: true, bell: true, tone528: true };
-        var soundType = "chime";
+        var SOUND_TYPES = { pure528: true, bowl528: true, piano528: true, chime528: true, organ528: true };
+        var soundType = "organ528";
         var soundStrength = "standard";
         var fadeSpeed = "slow";
         function hardCapGain() { return STRENGTH_CAPS[soundStrength] || STRENGTH_CAPS.standard; }
@@ -1101,47 +1101,77 @@
         function toneOnce(when, freq, dur, peak) {
           toneEx(when, freq, dur, peak, "sine");
         }
-        function playChime(peak) {
+        /* 528Hz・純音：倍音のない澄んだ一本の音を持続させる */
+        function playPure528(peak) {
           if (!audioCtx) return;
           var t = audioCtx.currentTime + 0.02;
-          var strong = soundStrength === "strong";
-          /* 「しっかり」では倍音を薄く重ねて聞き取りやすくする（合計が安全上限を超えないよう基音を少し抑える） */
-          var base = strong ? peak * 0.72 : peak;
-          toneOnce(t, 523.25, 1.05, base * 0.9);
-          toneOnce(t + 0.42, 659.25, 1.05, base * 0.85);
-          toneOnce(t + 0.84, 783.99, 1.25, base);
-          if (strong) {
-            toneOnce(t, 1046.5, 1.05, peak * 0.22);
-            toneOnce(t + 0.42, 1318.5, 1.05, peak * 0.2);
-            toneOnce(t + 0.84, 1567.98, 1.25, peak * 0.24);
-            toneOnce(t + 0.84, 1046.5, 1.25, peak * 0.14);
+          toneOnce(t, 528, 2.5, peak * 0.95);
+        }
+        /* 528Hz・シンギングボウル風：わずかにずらした音を重ねてうなりを作り、長く揺れる響きにする */
+        function bowlTone(when, freq, dur, peak) {
+          if (!audioCtx || peak <= 0.0002) return;
+          var partials = [1, 2.01, 2.74, 4.07];
+          var weights = [1, 0.42, 0.22, 0.1];
+          for (var i = 0; i < partials.length; i++) {
+            var osc = audioCtx.createOscillator();
+            var gain = audioCtx.createGain();
+            var lfo = audioCtx.createOscillator();
+            var lfoGain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.value = freq * partials[i];
+            var p = Math.max(0.0002, peak * weights[i]);
+            gain.gain.setValueAtTime(0.0001, when);
+            gain.gain.exponentialRampToValueAtTime(p, when + 0.06);
+            gain.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+            /* ゆっくりした揺れ（トレモロ）でボウルのうなりを出す */
+            lfo.type = "sine";
+            lfo.frequency.value = 0.7 + i * 0.35;
+            lfoGain.gain.value = p * 0.28;
+            lfo.connect(lfoGain);
+            lfoGain.connect(gain.gain);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(when);
+            osc.stop(when + dur + 0.05);
+            lfo.start(when);
+            lfo.stop(when + dur + 0.05);
+          }
+          /* 基音にごくわずかにずらした音を重ね、ゆっくりしたうなりを加える */
+          toneOnce(when, freq * 1.003, dur, peak * 0.35);
+        }
+        function playBowl528(peak) {
+          if (!audioCtx) return;
+          var t = audioCtx.currentTime + 0.02;
+          bowlTone(t, 528, 2.5, peak * 0.85);
+        }
+        /* 528Hz・ピアノ風：鋭い立ち上がりから自然に減衰する打鍵音を2回 */
+        function pianoTone(when, freq, dur, peak) {
+          if (!audioCtx || peak <= 0.0002) return;
+          var partials = [1, 2, 3, 4];
+          var weights = [1, 0.5, 0.24, 0.1];
+          for (var i = 0; i < partials.length; i++) {
+            var osc = audioCtx.createOscillator();
+            var gain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.value = freq * partials[i];
+            var p = Math.max(0.0002, peak * weights[i]);
+            var d = dur * (1 - i * 0.16);
+            gain.gain.setValueAtTime(0.0001, when);
+            gain.gain.exponentialRampToValueAtTime(p, when + 0.008);
+            gain.gain.exponentialRampToValueAtTime(0.0001, when + d);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(when);
+            osc.stop(when + d + 0.05);
           }
         }
-        /* 鳥のさえずり風：周波数が上下する短い音を連ねる */
-        function playBirds(peak) {
+        function playPiano528(peak) {
           if (!audioCtx) return;
           var t = audioCtx.currentTime + 0.02;
-          var p = peak * 0.85;
-          toneEx(t, 2400, 0.16, p, "sine", 3400);
-          toneEx(t + 0.22, 2800, 0.14, p * 0.9, "sine", 3600);
-          toneEx(t + 0.42, 2400, 0.18, p, "sine", 3200);
-          toneEx(t + 0.85, 3200, 0.2, p * 0.9, "sine", 2600);
-          toneEx(t + 1.1, 2600, 0.15, p, "sine", 3500);
-          toneEx(t + 1.55, 2300, 0.17, p * 0.95, "sine", 3300);
-          toneEx(t + 1.78, 2900, 0.14, p * 0.85, "sine", 3700);
-          toneEx(t + 1.98, 2500, 0.2, p, "sine", 3100);
+          pianoTone(t, 528, 1.5, peak * 0.85);
+          pianoTone(t + 1.05, 528, 1.5, peak * 0.95);
         }
-        /* 電子音：短い矩形波のビープを3回＋少し高い音で締める（矩形波は耳に強いので控えめに） */
-        function playBeep(peak) {
-          if (!audioCtx) return;
-          var t = audioCtx.currentTime + 0.02;
-          var p = peak * 0.45;
-          toneEx(t, 880, 0.16, p, "square");
-          toneEx(t + 0.28, 880, 0.16, p, "square");
-          toneEx(t + 0.56, 880, 0.16, p, "square");
-          toneEx(t + 1.05, 1174.66, 0.5, p, "square");
-        }
-        /* ベル：倍音を重ねて素早く減衰させ、鐘の響きにする */
+        /* チャイム用の単音：倍音を重ねて素早く減衰させ、鐘の響きにする */
         function bellTone(when, freq, dur, peak) {
           if (!audioCtx || peak <= 0.0002) return;
           var partials = [1, 2.02, 2.74, 3.76];
@@ -1161,14 +1191,17 @@
             osc.stop(when + dur + 0.05);
           }
         }
-        function playBell(peak) {
+        /* 528Hz・チャイム風：528Hzを基準にした音（528／660／792／1056Hz）を順に鳴らす */
+        function playChime528(peak) {
           if (!audioCtx) return;
           var t = audioCtx.currentTime + 0.02;
-          bellTone(t, 660, 1.5, peak * 0.8);
-          bellTone(t + 0.9, 660, 1.6, peak);
+          bellTone(t, 528, 1.4, peak * 0.8);
+          bellTone(t + 0.45, 660, 1.4, peak * 0.8);
+          bellTone(t + 0.9, 792, 1.5, peak * 0.9);
+          bellTone(t + 1.35, 1056, 1.15, peak * 0.85);
         }
-        /* 528Hz：528Hzを基音に、5度・オクターブなどを重ねたやさしい和音の繰り返し */
-        function play528(peak) {
+        /* 528Hz・オルガン風：528Hzを基音に、5度・オクターブなどを重ねたやさしい和音の繰り返し */
+        function playOrgan528(peak) {
           if (!audioCtx) return;
           var t = audioCtx.currentTime + 0.02;
           var strong = soundStrength === "strong";
@@ -1184,11 +1217,11 @@
           }
         }
         function playSound(peak) {
-          if (soundType === "birds") playBirds(peak);
-          else if (soundType === "beep") playBeep(peak);
-          else if (soundType === "bell") playBell(peak);
-          else if (soundType === "tone528") play528(peak);
-          else playChime(peak);
+          if (soundType === "pure528") playPure528(peak);
+          else if (soundType === "bowl528") playBowl528(peak);
+          else if (soundType === "piano528") playPiano528(peak);
+          else if (soundType === "chime528") playChime528(peak);
+          else playOrgan528(peak);
         }
         function beepPattern() {
           if (!audioCtx) return;
@@ -1316,7 +1349,7 @@
           setAudioSessionPlayback();
           ensureAudio();
           if (!audioCtx) return;
-          try { toneOnce(audioCtx.currentTime + 0.02, 440, 0.06, 0.0005); } catch (e) {}
+          try { toneOnce(audioCtx.currentTime + 0.02, 528, 0.06, 0.0005); } catch (e) {}
         }
         function repairAudio() {
           setAudioSessionPlayback();
