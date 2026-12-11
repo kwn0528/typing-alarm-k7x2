@@ -1,0 +1,1967 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <meta name="referrer" content="no-referrer" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="文字入力目覚まし" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icon.svg" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#eef1f7" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d1120" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <title>文字入力目覚まし</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root {
+        --bg: #eef1f7;
+        --surface: #ffffff;
+        --surface-2: #e3e8f2;
+        --ink: #1c2333;
+        --ink-soft: #55617a;
+        --line: #c9d2e4;
+        --accent: #2f5fd0;
+        --accent-ink: #ffffff;
+        --good: #1d8a4e;
+        --bad: #c62f3b;
+        --ring-bg: #141b30;
+        --ring-bg-2: #1d2950;
+        --ring-ink: #f2f5ff;
+        --ring-soft: #a9b6d8;
+        --ring-field: #232f52;
+        --shadow: 0 10px 30px rgba(28, 35, 51, 0.12);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d1120;
+          --surface: #171d31;
+          --surface-2: #212a45;
+          --ink: #edf1fb;
+          --ink-soft: #9aa7c4;
+          --line: #2e3a5c;
+          --accent: #6f97f2;
+          --accent-ink: #0d1120;
+          --good: #4cc983;
+          --bad: #ff7a85;
+          --ring-bg: #0a0e1c;
+          --ring-ink: #f2f5ff;
+          --ring-soft: #93a3c9;
+          --ring-field: #1b2542;
+          --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", YuGothic, "Noto Sans JP", sans-serif;
+        line-height: 1.6;
+        -webkit-text-size-adjust: 100%;
+      }
+      main {
+        max-width: 560px;
+        margin: 0 auto;
+        padding: 28px 20px 40px;
+      }
+      /* ---- 現在時刻 ---- */
+      .now { text-align: center; padding: 18px 0 6px; }
+      .now .date { color: var(--ink-soft); font-size: 0.95rem; letter-spacing: 0.04em; }
+      .now .clock {
+        font-size: clamp(3.4rem, 17vw, 5.2rem);
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.1;
+        letter-spacing: 0.02em;
+      }
+      .now .clock .sec { font-size: 0.38em; color: var(--ink-soft); font-weight: 600; }
+      /* ---- 次のアラーム ---- */
+      .next-banner {
+        margin-top: 18px;
+        background: var(--ring-bg);
+        color: var(--ring-ink);
+        border-radius: 18px;
+        padding: 18px 20px;
+        text-align: center;
+        box-shadow: var(--shadow);
+      }
+      .next-banner .nb-label { color: var(--ring-soft); font-size: 0.85rem; letter-spacing: 0.1em; }
+      .next-banner .nb-main { font-size: 1.45rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.4; margin-top: 2px; }
+      .next-banner .nb-sub { color: var(--ring-soft); font-size: 0.9rem; margin-top: 2px; }
+      /* ---- カード共通 ---- */
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        box-shadow: var(--shadow);
+        padding: 22px 20px;
+        margin-top: 22px;
+      }
+      .card h2 { margin: 0 0 4px; font-size: 1.05rem; }
+      .card p.hint { margin: 0 0 16px; color: var(--ink-soft); font-size: 0.9rem; }
+      label.field-label {
+        display: block;
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--ink-soft);
+        margin-bottom: 6px;
+      }
+      button {
+        font: inherit;
+        border-radius: 12px;
+        border: 2px solid transparent;
+        cursor: pointer;
+        padding: 10px 18px;
+        min-height: 48px;
+        font-weight: 700;
+      }
+      button:focus-visible, input:focus-visible, select:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 2px;
+      }
+      /* ---- プリセット／追加 ---- */
+      .preset-row { display: flex; gap: 10px; flex-wrap: wrap; }
+      .btn-preset {
+        flex: 1 1 220px;
+        background: var(--accent);
+        color: var(--accent-ink);
+        font-size: 1rem;
+      }
+      .btn-add {
+        background: var(--surface-2);
+        color: var(--ink);
+        border-color: var(--line);
+      }
+      /* ---- アラームカード ---- */
+      .alarm-card {
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 16px;
+        margin-top: 14px;
+        background: var(--surface);
+      }
+      .alarm-card.off { opacity: 0.62; }
+      .alarm-top {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+      }
+      .alarm-top .grow { flex: 1; min-width: 0; }
+      input[type="time"] {
+        width: 100%;
+        font-size: 1.6rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        padding: 8px 12px;
+        border: 2px solid var(--line);
+        border-radius: 12px;
+        background: var(--surface-2);
+        color: var(--ink);
+        min-height: 54px;
+      }
+      input[type="text"].label-input {
+        width: 100%;
+        margin-top: 10px;
+        font-size: 1rem;
+        padding: 9px 12px;
+        border: 2px solid var(--line);
+        border-radius: 10px;
+        background: var(--surface);
+        color: var(--ink);
+        min-height: 44px;
+      }
+      /* オン／オフ スイッチ */
+      .switch {
+        flex: none;
+        width: 58px;
+        min-height: 34px;
+        height: 34px;
+        padding: 0;
+        border-radius: 999px;
+        background: var(--surface-2);
+        border: 2px solid var(--line);
+        position: relative;
+        margin-top: 10px;
+      }
+      .switch .knob {
+        position: absolute;
+        top: 50%;
+        left: 3px;
+        transform: translateY(-50%);
+        width: 24px; height: 24px;
+        border-radius: 50%;
+        background: var(--ink-soft);
+        transition: left 0.15s ease, background 0.15s ease;
+      }
+      .switch[aria-checked="true"] { background: var(--accent); border-color: transparent; }
+      .switch[aria-checked="true"] .knob { left: 27px; background: #ffffff; }
+      .switch-caption { font-size: 0.78rem; color: var(--ink-soft); text-align: center; margin-top: 2px; }
+      .switch-wrap { flex: none; display: flex; flex-direction: column; align-items: center; }
+      /* 繰り返し */
+      .repeat-row { margin-top: 14px; }
+      select.repeat-select {
+        width: 100%;
+        font-size: 1rem;
+        font-weight: 600;
+        padding: 9px 12px;
+        border: 2px solid var(--line);
+        border-radius: 10px;
+        background: var(--surface-2);
+        color: var(--ink);
+        min-height: 46px;
+      }
+      .days-row { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+      .day-chip {
+        flex: 1 1 0;
+        min-width: 40px;
+        min-height: 44px;
+        padding: 6px 0;
+        border-radius: 10px;
+        border: 2px solid var(--line);
+        background: var(--surface);
+        color: var(--ink-soft);
+        font-size: 0.95rem;
+      }
+      .day-chip[aria-pressed="true"] {
+        background: var(--accent);
+        color: var(--accent-ink);
+        border-color: transparent;
+      }
+      .days-summary { margin-top: 8px; font-size: 0.88rem; color: var(--ink-soft); }
+      .alarm-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: 14px;
+        padding-top: 12px;
+        border-top: 1px solid var(--line);
+        flex-wrap: wrap;
+      }
+      .next-per { font-size: 0.9rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+      .next-per strong { color: var(--ink); }
+      .meta-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+      .btn-small {
+        min-height: 40px;
+        padding: 6px 12px;
+        font-size: 0.88rem;
+        background: var(--surface-2);
+        color: var(--ink);
+        border-color: var(--line);
+      }
+      .btn-small[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+      .btn-delete { color: var(--bad); }
+      .empty-note { color: var(--ink-soft); font-size: 0.92rem; margin-top: 12px; }
+      /* ---- 音量 ---- */
+      .volume-block { margin-top: 4px; }
+      .volume-block .vol-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 6px;
+      }
+      .volume-block .vol-value { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 0.95rem; white-space: nowrap; }
+      .volume-block .vol-value span { color: var(--ink-soft); font-weight: 600; font-size: 0.85rem; }
+      .volume-row { display: flex; align-items: center; gap: 12px; }
+      .volume-row .vol-min, .volume-row .vol-max { font-size: 0.8rem; color: var(--ink-soft); white-space: nowrap; }
+      input[type="range"] { flex: 1; min-width: 0; height: 36px; accent-color: var(--accent); cursor: pointer; }
+      .volume-note { margin: 6px 0 0; color: var(--ink-soft); font-size: 0.88rem; line-height: 1.55; }
+      .preview-row { display: flex; align-items: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+      .btn-preview { background: var(--surface-2); color: var(--ink); border-color: var(--line); font-size: 0.95rem; }
+      .btn-preview.playing { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+      .preview-status { font-size: 0.88rem; color: var(--ink-soft); min-height: 1.4em; }
+      .test-row { margin-top: 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+      .btn-test { background: transparent; color: var(--ink-soft); border-color: var(--line); }
+      .test-status { font-size: 0.88rem; color: var(--ink-soft); }
+      .ring .fade-note { text-align: center; color: var(--ring-soft); font-size: 0.85rem; margin: 10px 0 0; }
+      /* ---- 強さ・速さセグメント ---- */
+      .seg-block { margin-top: 18px; }
+      .seg-row { display: flex; gap: 8px; flex-wrap: wrap; }
+      .seg-btn {
+        flex: 1 1 0; min-width: 88px; min-height: 48px; padding: 8px 6px;
+        border-radius: 12px; border: 2px solid var(--line);
+        background: var(--surface); color: var(--ink-soft);
+        font-size: 0.92rem; line-height: 1.35; text-align: center;
+      }
+      .seg-btn small { display: block; font-size: 0.76rem; font-weight: 600; opacity: 0.85; }
+      .seg-btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+      .seg-note { margin: 6px 0 0; color: var(--ink-soft); font-size: 0.86rem; line-height: 1.55; }
+      /* ---- 寝る前チェック ---- */
+      .check-list { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 10px; }
+      .check-list li {
+        display: flex; gap: 12px; align-items: flex-start;
+        background: var(--surface-2); border-radius: 12px; padding: 12px 14px;
+        font-size: 0.93rem; line-height: 1.55;
+      }
+      .check-list .num {
+        flex: none; width: 28px; height: 28px; border-radius: 50%;
+        background: var(--accent); color: var(--accent-ink);
+        display: grid; place-items: center; font-weight: 800; font-size: 0.9rem; margin-top: 1px;
+      }
+      .check-list strong { display: block; font-size: 0.95rem; }
+      .limit-note {
+        margin-top: 16px; border: 2px solid var(--bad); border-radius: 12px;
+        padding: 14px 16px; font-size: 0.9rem; line-height: 1.65;
+      }
+      .limit-note strong { color: var(--bad); }
+      /* ---- 注意書き ---- */
+      .notice {
+        margin-top: 22px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 16px 18px;
+        color: var(--ink-soft);
+        font-size: 0.88rem;
+        background: var(--surface);
+      }
+      .notice h2 { margin: 0 0 6px; font-size: 0.95rem; color: var(--ink); }
+      .notice ul { margin: 6px 0 0; padding-left: 1.2em; }
+      .notice li { margin: 3px 0; }
+      /* ---- 鳴動画面 ---- */
+      .ring {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        background: var(--ring-bg);
+        color: var(--ring-ink);
+        overflow-y: auto;
+        display: none;
+      }
+      .ring.show { display: block; }
+      .ring-inner {
+        max-width: 560px;
+        margin: 0 auto;
+        padding: max(28px, env(safe-area-inset-top)) 20px max(32px, env(safe-area-inset-bottom));
+        min-height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .ring .ring-label { text-align: center; color: var(--ring-soft); font-size: 0.95rem; letter-spacing: 0.14em; }
+      .ring .ring-alarm-label { text-align: center; font-size: 1.05rem; font-weight: 700; margin-top: 4px; }
+      .ring .ring-time {
+        text-align: center;
+        font-size: clamp(3rem, 15vw, 4.6rem);
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.15;
+        animation: pulse 2.4s ease-in-out infinite;
+      }
+      @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.72; } }
+      @media (prefers-reduced-motion: reduce) { .ring .ring-time { animation: none; } }
+      .ring .instruction { text-align: center; margin: 26px 0 10px; font-size: 1rem; }
+      .ring .instruction strong { color: #ffd166; }
+      @media (prefers-color-scheme: light) { .ring .instruction strong { color: #ffca3a; } }
+      .challenge {
+        background: var(--ring-field);
+        border-radius: 16px;
+        padding: 20px 18px;
+        font-size: clamp(1.45rem, 6.4vw, 1.9rem);
+        font-weight: 700;
+        line-height: 1.7;
+        letter-spacing: 0.06em;
+        text-align: center;
+        word-break: break-all;
+      }
+      .challenge .ch { color: var(--ring-soft); border-bottom: 3px solid transparent; }
+      .challenge .ch.done { color: var(--good); }
+      .challenge .ch.current { color: var(--ring-ink); border-bottom-color: #ffd166; }
+      .challenge .ch.wrong { color: var(--bad); }
+      .ring input[type="text"] {
+        width: 100%;
+        margin-top: 16px;
+        font-size: 1.25rem;
+        padding: 14px 16px;
+        min-height: 58px;
+        border-radius: 12px;
+        border: 2px solid var(--ring-soft);
+        background: var(--ring-field);
+        color: var(--ring-ink);
+      }
+      .ring input[type="text"]:focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
+      .ring input[type="text"].shake { animation: shake 0.3s ease; }
+      @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-6px); }
+        75% { transform: translateX(6px); }
+      }
+      @media (prefers-reduced-motion: reduce) { .ring input[type="text"].shake { animation: none; } }
+      .feedback { min-height: 1.8em; margin-top: 10px; text-align: center; font-size: 0.95rem; color: var(--ring-soft); }
+      .feedback.error { color: var(--bad); font-weight: 700; }
+      .feedback .count { font-variant-numeric: tabular-nums; }
+      .ring .no-paste { text-align: center; color: var(--ring-soft); font-size: 0.82rem; margin-top: 4px; }
+      /* ---- 解除完了 ---- */
+      .done-banner {
+        display: none;
+        margin-top: 22px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        box-shadow: var(--shadow);
+        padding: 22px 20px;
+        text-align: center;
+      }
+      .done-banner.show { display: block; }
+      .done-banner .big { font-size: 1.5rem; font-weight: 700; margin: 0 0 6px; }
+      .done-banner p { margin: 0; color: var(--ink-soft); font-size: 0.92rem; }
+      /* ---- Wake Lock 状態 ---- */
+      .wake-status {
+        margin-top: 12px; border-radius: 12px; padding: 12px 14px;
+        font-size: 0.9rem; line-height: 1.55;
+        background: var(--surface-2); border: 1px solid var(--line);
+        display: flex; gap: 10px; align-items: flex-start;
+      }
+      .wake-status .dot { flex: none; width: 12px; height: 12px; border-radius: 50%; margin-top: 5px; background: var(--ink-soft); }
+      .wake-status.active .dot { background: var(--good); }
+      .wake-status.failed .dot { background: var(--bad); }
+      .wake-status.unsupported .dot { background: #d99a06; }
+      .wake-status strong { display: block; font-size: 0.93rem; }
+      .wake-retry { margin-top: 8px; }
+      /* ---- ガイド付き就寝前テスト ---- */
+      .guide-steps { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; }
+      .guide-steps li { display: flex; gap: 12px; align-items: flex-start; background: var(--surface-2); border-radius: 12px; padding: 12px 14px; font-size: 0.93rem; line-height: 1.55; }
+      .guide-steps .st { flex: none; min-width: 64px; text-align: center; font-size: 0.78rem; font-weight: 800; border-radius: 999px; padding: 3px 8px; margin-top: 2px; background: var(--surface); border: 1px solid var(--line); color: var(--ink-soft); }
+      .guide-steps li.done .st { background: var(--good); color: #fff; border-color: transparent; }
+      .confirm-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+      .confirm-list label { display: flex; gap: 12px; align-items: flex-start; background: var(--surface); border: 2px solid var(--line); border-radius: 12px; padding: 12px 14px; font-size: 0.93rem; line-height: 1.55; cursor: pointer; min-height: 48px; }
+      .confirm-list input[type="checkbox"] { flex: none; width: 24px; height: 24px; min-height: 24px; margin: 2px 0 0; accent-color: var(--accent); cursor: pointer; }
+      .confirm-list label:has(input:checked) { border-color: var(--good); }
+      .ready-result { margin-top: 14px; border-radius: 12px; padding: 14px 16px; font-size: 0.93rem; line-height: 1.6; background: var(--surface-2); border: 1px solid var(--line); }
+      .ready-result.ready { border: 2px solid var(--good); }
+      .ready-result strong { display: block; font-size: 1rem; margin-bottom: 2px; }
+      .home-steps { margin: 8px 0 0; padding-left: 1.3em; font-size: 0.93rem; line-height: 1.65; }
+      .home-steps li { margin: 5px 0; }
+      /* ---- 鳴動画面の強化 ---- */
+      .ring.show { animation: ringBg 4.5s ease-in-out infinite alternate; }
+      @keyframes ringBg { from { background: var(--ring-bg); } to { background: var(--ring-bg-2); } }
+      @media (prefers-reduced-motion: reduce) { .ring.show { animation: none; } }
+      .ring .ring-late { display: none; text-align: center; margin: 10px auto 0; max-width: 440px; background: #5c1a1a; color: #ffe1e1; border-radius: 10px; padding: 10px 14px; font-size: 0.95rem; font-weight: 700; line-height: 1.5; }
+      .ring .ring-late.show { display: block; }
+      /* ---- バックグラウンド警告（最重要） ---- */
+      .bg-warning {
+        margin-top: 18px; border: 3px solid var(--bad); border-radius: 16px;
+        background: #fdf0f0; color: #5c1218; padding: 16px 18px;
+        font-size: 0.95rem; line-height: 1.65;
+      }
+      @media (prefers-color-scheme: dark) { .bg-warning { background: #331418; color: #ffd9dc; } }
+      .bg-warning .bw-title { font-size: 1.12rem; font-weight: 800; color: var(--bad); margin: 0 0 6px; line-height: 1.4; }
+      .bg-warning ul { margin: 6px 0 0; padding-left: 1.25em; }
+      .bg-warning li { margin: 4px 0; }
+      .bg-warning .bw-foot { margin: 10px 0 0; font-weight: 700; }
+      /* ---- 画面を暗くする（疑似画面オフ） ---- */
+      .btn-blackout {
+        width: 100%;
+        background: #0a0a0a;
+        color: #f2f2f2;
+        border-color: #0a0a0a;
+        font-size: 1.02rem;
+        min-height: 54px;
+      }
+      @media (prefers-color-scheme: dark) {
+        .btn-blackout { background: #000000; border-color: var(--line); color: #f2f2f2; }
+      }
+      .blackout-note { margin: 10px 0 0; color: var(--ink-soft); font-size: 0.88rem; line-height: 1.6; }
+      .blackout {
+        position: fixed;
+        /* ビューポートの端ぴったりではなく少しはみ出させて覆う：
+           セーフエリアやツールバーの出入りで生じる帯、端末の丸み際の隙間にも黒が届くようにする */
+        inset: -12px;
+        z-index: 40;
+        background: #000000;
+        display: none;
+        cursor: pointer;
+        outline: none;
+        -webkit-tap-highlight-color: transparent;
+        /* 暗転中のスワイプで裏のページがスクロール／バウンスしないようにする */
+        touch-action: none;
+        overscroll-behavior: none;
+      }
+      .blackout.show { display: block; }
+      /* 暗転中はドキュメント自体の背景も黒にする：
+         オーバーレイの外側（はみ出し・引っ張り更新領域・端末側の余白）に
+         明るいページ背景が見えるのを防ぐ */
+      html.is-blackout { background: #000000; overscroll-behavior: none; }
+      body.is-blackout { background: #000000; overflow: hidden; overscroll-behavior: none; }
+      /* ---- 省電力（暗転中） ---- */
+      body.is-blackout * { animation-play-state: paused !important; }
+      /* ---- バッテリー測定 ---- */
+      .batt-note {
+        background: var(--surface-2); border-radius: 12px; padding: 12px 14px;
+        font-size: 0.88rem; line-height: 1.6; color: var(--ink-soft); margin-bottom: 16px;
+      }
+      .batt-note strong { color: var(--ink); }
+      .batt-session {
+        font-size: 0.88rem; color: var(--ink-soft); background: var(--surface);
+        border: 1px dashed var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; line-height: 1.55;
+      }
+      .batt-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+      @media (max-width: 480px) { .batt-grid { grid-template-columns: minmax(0, 1fr); } }
+      .batt-field { min-width: 0; }
+      .batt-field input[type="number"], .batt-field input[type="datetime-local"] {
+        width: 100%; max-width: 100%; min-width: 0; font-size: 1rem; padding: 9px 10px; border: 2px solid var(--line);
+        border-radius: 10px; background: var(--surface); color: var(--ink); min-height: 46px;
+        font-variant-numeric: tabular-nums;
+      }
+      .batt-field input[type="number"] { font-size: 1.15rem; font-weight: 700; text-align: center; }
+      .btn-calc {
+        width: 100%; margin-top: 16px; background: var(--accent); color: var(--accent-ink); font-size: 1rem; min-height: 52px;
+      }
+      .batt-result {
+        display: none; margin-top: 16px; border: 2px solid var(--accent); border-radius: 14px; padding: 16px;
+        background: var(--surface);
+      }
+      .batt-result.show { display: block; }
+      .batt-result .br-main { font-size: 1.25rem; font-weight: 800; line-height: 1.4; font-variant-numeric: tabular-nums; }
+      .batt-result .br-main span { font-size: 0.9rem; color: var(--ink-soft); font-weight: 600; }
+      .batt-result dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 14px; margin: 12px 0 0; font-size: 0.93rem; }
+      .batt-result dt { color: var(--ink-soft); }
+      .batt-result dd { margin: 0; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+      .batt-judgement {
+        margin-top: 14px; border-radius: 12px; padding: 13px 14px;
+        font-size: 0.93rem; line-height: 1.6; background: var(--surface-2); border: 1px solid var(--line);
+      }
+      .batt-judgement strong { display: block; font-size: 1rem; line-height: 1.45; margin-bottom: 2px; }
+      .batt-judgement.ok { border: 2px solid var(--good); }
+      .batt-judgement.warn { border: 2px solid #c98a04; }
+      .batt-judgement.danger { border: 2px solid var(--bad); }
+      .batt-judgement .half-flag { margin: 8px 0 0; font-weight: 700; line-height: 1.55; }
+      .batt-judgement.danger .half-flag { color: var(--bad); }
+      .batt-varies { margin: 12px 0 0; color: var(--ink-soft); font-size: 0.86rem; line-height: 1.6; }
+      .batt-varies strong { color: var(--ink); }
+      .batt-history-list .bh-judge { font-weight: 700; }
+      .batt-error { display: none; margin-top: 12px; color: var(--bad); font-size: 0.9rem; font-weight: 700; line-height: 1.55; }
+      .batt-error.show { display: block; }
+      .batt-history { margin-top: 20px; }
+      .batt-history h3 { margin: 0 0 8px; font-size: 0.95rem; }
+      .batt-history-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+      .batt-history-list li {
+        background: var(--surface-2); border-radius: 12px; padding: 11px 13px; font-size: 0.88rem; line-height: 1.55;
+        font-variant-numeric: tabular-nums;
+      }
+      .batt-history-list li strong { font-size: 0.95rem; }
+      .batt-history-list .bh-sub { color: var(--ink-soft); }
+      .batt-clear { margin-top: 10px; }
+      .batt-empty { color: var(--ink-soft); font-size: 0.88rem; margin: 0; }
+      .visually-hidden {
+        position: absolute; width: 1px; height: 1px;
+        overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="now" aria-label="現在時刻">
+        <div class="date" id="todayDate">—</div>
+        <div class="clock"><span id="clockMain">--:--</span><span class="sec" id="clockSec">--</span></div>
+      </div>
+
+      <div class="bg-warning" role="alert" aria-labelledby="bgWarnTitle">
+        <p class="bw-title" id="bgWarnTitle">⚠ バックグラウンドでは確実に鳴りません</p>
+        <p style="margin:0">この目覚ましが鳴るのは、<strong>このページが画面の一番前に表示され、画面がついている間だけ</strong>です。次のことをすると、時刻になっても鳴らないか、このページに戻るまで遅れて鳴ります。</p>
+        <ul>
+          <li><strong>他のアプリに切り替える</strong>（LINEやSafariの別タブなども含みます）</li>
+          <li><strong>画面をロックする・画面が消える</strong></li>
+          <li><strong>ページやブラウザを閉じる</strong></li>
+        </ul>
+        <p class="bw-foot">寝るときは、このページを前面に表示したまま、画面をつけた状態で充電してください。明るさが気になる場合は、下の「画面を暗くする」で真っ黒にできます（画面自体はついたままです）。絶対に寝坊できない日は、必ず標準の時計アプリも併用してください。</p>
+      </div>
+
+      <div class="next-banner" id="nextBanner" role="status">
+        <div class="nb-label">次のアラーム</div>
+        <div class="nb-main" id="nextMain">セットされていません</div>
+        <div class="nb-sub" id="nextSub">下のアラームをオンにしてください</div>
+      </div>
+
+      <div class="wake-status" id="wakeStatus" role="status">
+        <span class="dot" aria-hidden="true"></span>
+        <div style="flex:1;min-width:0">
+          <strong id="wakeStatusTitle">画面スリープ防止：確認中…</strong>
+          <span id="wakeStatusText">アラームがオンの間、対応端末では画面が消えにくくなります。</span>
+          <div><button type="button" class="btn-small wake-retry" id="wakeRetryBtn" hidden>画面保持を再試行する</button></div>
+        </div>
+      </div>
+
+      <section class="card" aria-labelledby="blackoutHeading">
+        <h2 id="blackoutHeading">画面を暗くする</h2>
+        <p class="hint">寝るときに画面の明るさが気になる場合は、こちらで画面全体を真っ黒にできます。アラームはセットされたまま、画面スリープ防止もそのまま維持されます。</p>
+        <button type="button" class="btn-blackout" id="blackoutBtn">画面を暗くする</button>
+        <p class="blackout-note"><strong>これは本当の画面オフではありません。</strong>ページは前面に表示されたまま、画面もついたままです。ただ、表示を真っ黒にすることで発光を抑えます。特に有機EL（OLED）の画面では黒い部分がほとんど光らないため、光がかなり減ります。液晶（LCD）ではバックライトが残るため、暗さの効果は小さめです。真っ黒な画面を<strong>タップすると、すぐに通常の画面に戻ります</strong>。アラームの時刻になると、暗転は自動で解除されて鳴動・文字入力画面が表示されます。画面をつけたままになるので、<strong>充電しながらの使用を推奨します</strong>。<br />暗転中は省電力のため、時計の毎秒表示やアニメーションを止め、アラーム時刻のチェックだけを最小限（約1秒に1回）続けます。戻ると通常表示に復帰します。<br /><strong>ページの外側のバーについて：</strong>暗転で真っ黒になるのはこのページの表示範囲だけです。画面の上下にあるアプリやブラウザ側のバー（Museアプリの枠、Safariのバーなど）は、Webページ側からは消したり黒くしたりできません。iPhoneで下の手順どおりホーム画面に追加し、Webアプリとして開くとブラウザのバーは減らせますが、ステータスバー（時計・電池の表示）やホームインジケーターは端末側の表示として残ることがあります。</p>
+      </section>
+
+      <section class="card" aria-labelledby="batteryHeading">
+        <h2 id="batteryHeading">バッテリー消費の目安を測る</h2>
+        <p class="hint">画面をつけたまま一晩置くと、どれくらい減るか——自分の端末の実測で把握できます。</p>
+        <div class="batt-note"><strong>このアプリはバッテリー残量や消費電力（W）を直接読めません。</strong>WebアプリにはiPhoneの残量％やワット数を取得する仕組みがないためです。代わりに、寝る前と起きた後に<strong>ご自身で確認した残量％を入力</strong>していただき、その差と時間から「1時間あたり何％減るか」と今後の見込みを計算します。数値は入力した％からの計算値で、端末から自動取得したものではありません。<br /><strong>減り方はスマホごとに大きく変わります。</strong>電池の容量、劣化の進み具合（最大容量の低下）、画面の明るさ、有機ELか液晶かといった画面の種類、電波の強さ、気温などで同じ使い方でも結果が違います。他の人の数値は目安にしかなりませんので、<strong>ご自分のスマホで一度測っておく</strong>のが確実です。計算はすべてこの端末の中で行い、外部へは送信しません。</div>
+        <div class="batt-session" id="battSessionNote" role="status">「画面を暗くする」を使うと、その開始時刻と終了（タップで戻った／アラームが鳴った）時刻が下の欄に自動で入ります。暗転を使わない場合は、時刻を手で合わせてください。残量％は、iPhoneの画面右上や設定アプリで確認した数字を入れてください。</div>
+        <div class="batt-grid">
+          <div class="batt-field">
+            <label class="field-label" for="battStartPct">開始時の残量（%）</label>
+            <input type="number" id="battStartPct" min="0" max="100" step="1" inputmode="numeric" placeholder="例：82" />
+          </div>
+          <div class="batt-field">
+            <label class="field-label" for="battEndPct">終了時の残量（%）</label>
+            <input type="number" id="battEndPct" min="0" max="100" step="1" inputmode="numeric" placeholder="例：66" />
+          </div>
+          <div class="batt-field">
+            <label class="field-label" for="battStartTime">開始時刻</label>
+            <input type="datetime-local" id="battStartTime" />
+          </div>
+          <div class="batt-field">
+            <label class="field-label" for="battEndTime">終了時刻</label>
+            <input type="datetime-local" id="battEndTime" />
+          </div>
+        </div>
+        <button type="button" class="btn-calc" id="battCalcBtn">計算して記録する</button>
+        <p class="batt-error" id="battError" role="alert"></p>
+        <div class="batt-result" id="battResult" aria-live="polite">
+          <div class="br-main" id="battResultMain">—</div>
+          <dl>
+            <dt>経過時間</dt><dd id="battElapsed">—</dd>
+            <dt>使った量</dt><dd id="battUsed">—</dd>
+            <dt>1時間あたり</dt><dd id="battPerHour">—</dd>
+            <dt>6時間なら</dt><dd id="battProj6">—</dd>
+            <dt>8時間なら</dt><dd id="battProj8">—</dd>
+            <dt>10時間なら</dt><dd id="battProj10">—</dd>
+          </dl>
+          <div class="batt-judgement" id="battJudgement">
+            <strong id="battJudgementTitle">—</strong>
+            <span id="battJudgementText">—</span>
+            <p class="half-flag" id="battHalfFlag" hidden></p>
+          </div>
+          <p class="batt-varies">見込みは今回の減り方をそのまま延ばした単純計算です。<strong>なぜ人によって違うのか：</strong>電池の容量が大きい機種ほど同じ消費でも％の減りは小さく、劣化が進んだ電池は容量自体が減っているため％が早く減ります。画面の明るさが高いほど、また液晶（バックライトが常時点く）では有機ELより消費が増えがちです。電波が弱い場所では電波を探すために余分に電力を使い、寒い場所では電池の働きが一時的に弱くなります。充電しながら測ると減り方が小さく出るため、消費を知りたいときは充電なしで測ってください（ただし電池切れにはご注意ください）。</p>
+        </div>
+        <div class="batt-history">
+          <h3>最近の測定（この端末にだけ保存）</h3>
+          <p class="batt-empty" id="battHistoryEmpty">まだ測定がありません。まずは一晩、開始％と終了％を入れて計算してみてください。</p>
+          <ul class="batt-history-list" id="battHistoryList"></ul>
+          <button type="button" class="btn-small batt-clear" id="battClearBtn" hidden>測定履歴を消す</button>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="listHeading">
+        <h2 id="listHeading">アラーム</h2>
+        <p class="hint">時刻になると柔らかい音が小さく鳴り始め、画面に出た文章を正確に打ち込むまで止まりません。繰り返しのアラームは、解除すると次の回の時刻に自動でセットされます。もう一度鳴らしたいときは、アラームをもう1つ追加してください（例：平日 7:00 と 7:10）。</p>
+        <div class="preset-row">
+          <button type="button" class="btn-preset" id="presetWeekdayBtn">月〜金 7:00 のアラームを追加</button>
+          <button type="button" class="btn-add" id="addBtn">＋ アラームを追加</button>
+        </div>
+        <div id="alarmList"></div>
+        <p class="empty-note" id="emptyNote" hidden>アラームがありません。「＋ アラームを追加」から作れます。</p>
+      </section>
+
+      <section class="card" aria-labelledby="soundHeading">
+        <h2 id="soundHeading">音の設定</h2>
+        <div class="volume-block">
+          <div class="vol-head">
+            <label class="field-label" for="volumeSlider" style="margin-bottom:0">音量（最大音量）</label>
+            <div class="vol-value" aria-live="polite"><span id="volumeLabel">小さめ</span> ・ <span id="volumeValue">30%</span></div>
+          </div>
+          <div class="volume-row">
+            <span class="vol-min">小さい</span>
+            <input type="range" id="volumeSlider" min="5" max="100" step="1" value="30" aria-describedby="volumeNote" />
+            <span class="vol-max">大きい</span>
+          </div>
+          <p class="volume-note" id="volumeNote">音はごく小さく始まり、選んだ速さでゆっくりこの音量まで上がります。アプリ側で上限を決めていますが、最終的な大きさはスマホ本体の音量で決まります。初期設定は小さめの30%です。</p>
+
+          <div class="seg-block">
+            <span class="field-label" id="strengthLabel">音の強さ</span>
+            <div class="seg-row" role="group" aria-labelledby="strengthLabel">
+              <button type="button" class="seg-btn" data-strength="gentle" aria-pressed="false">やさしい<small>小さめ・耳に優しい</small></button>
+              <button type="button" class="seg-btn" data-strength="standard" aria-pressed="true">標準<small>今までの上限</small></button>
+              <button type="button" class="seg-btn" data-strength="strong" aria-pressed="false">しっかり<small>気づきやすさ優先</small></button>
+            </div>
+            <p class="seg-note" id="strengthNote">「しっかり」は上限を上げて気づきやすくします。それでも耳元で爆音になるような音量にはしません。必ず「音を試す」で確認してください。</p>
+          </div>
+
+          <div class="seg-block">
+            <span class="field-label" id="fadeLabel">音量が上がる速さ</span>
+            <div class="seg-row" role="group" aria-labelledby="fadeLabel">
+              <button type="button" class="seg-btn" data-fade="slow" aria-pressed="true">ゆっくり<small>約25秒で最大</small></button>
+              <button type="button" class="seg-btn" data-fade="normal" aria-pressed="false">ふつう<small>約12秒で最大</small></button>
+              <button type="button" class="seg-btn" data-fade="fast" aria-pressed="false">はやく<small>約5秒で最大</small></button>
+            </div>
+            <p class="seg-note">気づきにくいと感じたら「はやく」＋「しっかり」の組み合わせが一番早く大きく鳴ります。</p>
+          </div>
+
+          <div class="preview-row">
+            <button type="button" class="btn-preview" id="previewBtn" aria-pressed="false">▶ 音を試す（約4秒）</button>
+            <span class="preview-status" id="previewStatus" role="status">寝る前に、選んだ強さで実際の最大音量を確認できます。</span>
+          </div>
+          <div class="test-row">
+            <button type="button" class="btn-test" id="testBtn">10秒後にテスト</button>
+            <span class="test-status" id="testStatus" role="status">文字入力での解除を試せます。</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="checkHeading">
+        <h2 id="checkHeading">寝る前のガイド付きテスト</h2>
+        <p class="hint">寝る前にこの順で試してください。実際に鳴る条件で試すことが一番の対策です。繰り返しますが、<strong>他のアプリに切り替える・画面をロックする・ページを閉じると、鳴らないか遅れます。</strong>このページを前面に、画面をつけたままにしてください。</p>
+        <ol class="guide-steps">
+          <li id="guideStepPreview"><span class="st">未実施</span><div><strong>手順1：選んだ強さで「音を試す」</strong><br />上の「音の設定」で強さと速さを決め、「▶ 音を試す」を押してください。今の消音・集中モードの状態のまま聞こえるか確かめるのが大切です。</div></li>
+          <li id="guideStepTest"><span class="st">未実施</span><div><strong>手順2：「10秒後にテスト」で本番どおり鳴らす</strong><br />上の「10秒後にテスト」を押し、鳴動画面と文字入力での解除まで通して試してください。</div></li>
+          <li><span class="st">確認</span><div><strong>手順3：下の5つを確認してチェック</strong><br />すべて終わると準備状況が表示されます。チェックはこの画面の中だけのもので、保存も送信もされません。</div></li>
+        </ol>
+        <ul class="confirm-list">
+          <li><label><input type="checkbox" id="chkSilent" /><span><strong>消音・集中モードのままで試聴音が聞こえた</strong><br />聞こえなかった場合は、集中モードの設定や本体音量を見直してください。Webアプリ側からは突破できません。</span></label></li>
+          <li><label><input type="checkbox" id="chkVolume" /><span><strong>スマホ本体のメディア音量を上げた</strong><br />側面ボタンで、試聴音がはっきり聞こえる大きさにしました。</span></label></li>
+          <li><label><input type="checkbox" id="chkForeground" /><span><strong>このページを前面に表示したままにする</strong><br />他のアプリへ切り替えず、ページも閉じません。</span></label></li>
+          <li><label><input type="checkbox" id="chkCharging" /><span><strong>充電ケーブルをつないだ</strong><br />画面をつけたまま一晩置くため、電池切れ防止に必須です。画面保持は電池を多く使います。</span></label></li>
+          <li><label><input type="checkbox" id="chkBackup" /><span><strong>標準の時計アプリにもアラームを設定した</strong><br />大事な起床の保険として、同じ時刻か数分後に設定しました。</span></label></li>
+        </ul>
+        <div class="ready-result" id="readyResult" role="status">
+          <strong id="readyTitle">準備状況：まだ途中です</strong>
+          <span id="readyText">手順1・2と5つの確認がそろうと、ここに結果が出ます。</span>
+        </div>
+        <div class="limit-note">
+          <strong>正直にお伝えします：</strong>このWebアプリは、スマホ本体の音量を勝手に最大にしたり、消音モードや集中モード（おやすみモード等）を突破して鳴らしたりはできません。ページを閉じた後や、他のアプリ表示中・画面ロック中に確実に動かすこともできません。上のテストをすべて終えても「どんな設定でも必ず鳴る」保証にはなりません。大事な起床では標準の時計アプリとの併用をお願いします。
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="homeHeading">
+        <h2 id="homeHeading">iPhone：ホーム画面に追加すると開きやすくなります</h2>
+        <p class="hint">ホーム画面に追加しても、Webアプリであることに変わりはありません。バックグラウンドで確実に鳴るようにはなりませんが、寝る前にワンタップで前面に開けるようになります。</p>
+        <ol class="home-steps">
+          <li>Safariでこのページを開き、下（または上）の<strong>共有ボタン</strong>を押す</li>
+          <li>メニューの<strong>「ホーム画面に追加」</strong>を選ぶ</li>
+          <li>名前を確認して<strong>「追加」</strong>を押す</li>
+          <li>寝る前はホーム画面のアイコンから開き、<strong>そのまま前面に表示して</strong>充電する</li>
+        </ol>
+        <p class="hint" style="margin-top:10px">メニューの位置や文言、音や画面保持の挙動はiOSのバージョンによって異なることがあります。追加後に一度「10秒後にテスト」で鳴るか確認してください。</p>
+      </section>
+
+      <div class="done-banner" id="doneBanner" role="status">
+        <p class="big">おはようございます</p>
+        <p id="doneDetail">アラームを解除しました。</p>
+      </div>
+
+      <section class="notice" aria-labelledby="noticeHeading">
+        <h2 id="noticeHeading">使う前に</h2>
+        <ul>
+          <li><strong>バックグラウンドでは確実に鳴りません。</strong>このページが前面に表示され、画面がついている間だけが動作条件です。他のアプリに切り替える、画面をロックする、ページを閉じる——いずれも、鳴らないか、このページに戻るまで遅れる原因になります。就寝前に充電しながら、前面に開いたままにしてください。</li>
+          <li>絶対に寝坊できない日は、この目覚ましだけに頼らず、端末標準の時計アプリのアラームと併用してください。</li>
+          <li>音はこのページの中で鳴ります。アプリ側の強さ・音量は本体音量の範囲内での調整です。本体の音量を上げること、消音・集中モードの影響を受けないことは、Webアプリにはできません。就寝前に「音を試す」で、選んだ強さが実際に聞こえるか確認してください。</li>
+          <li>設定（時刻・繰り返し・ラベル・音量など）は、この端末のブラウザの中にだけ保存され、どこにも送信されません。</li>
+        </ul>
+      </section>
+    </main>
+
+    <!-- 画面を暗くするオーバーレイ（真っ黒・タップで戻る） -->
+    <div class="blackout" id="blackoutOverlay" role="button" tabindex="0" aria-label="画面を暗くしています。タップすると通常の画面に戻ります">
+      <span class="visually-hidden">画面を暗くしています。タップで通常の画面に戻ります。アラームはセットされたままです。</span>
+    </div>
+
+    <!-- 鳴動画面 -->
+    <div class="ring" id="ringScreen" role="alertdialog" aria-modal="true" aria-labelledby="ringLabel" aria-describedby="ringInstruction">
+      <div class="ring-inner">
+        <div class="ring-label" id="ringLabel">アラーム</div>
+        <div class="ring-alarm-label" id="ringAlarmLabel"></div>
+        <div class="ring-time" id="ringTime">--:--</div>
+        <div class="ring-late" id="ringLate" role="status"></div>
+        <p class="fade-note" id="fadeNote">音量はゆっくり上がっています</p>
+        <p class="instruction" id="ringInstruction">止めるには、下の文章を<strong>そのまま正確に</strong>打ち込んでください。</p>
+        <div class="challenge" id="challengeText" aria-label="打ち込む文章"></div>
+        <label class="visually-hidden" for="typeInput">表示された文章を入力</label>
+        <input type="text" id="typeInput" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ここに入力" />
+        <p class="feedback" id="feedback" aria-live="polite"></p>
+        <p class="no-paste">貼り付けはできません。キーボードで入力してください。</p>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var PHRASES = [
+          "あさのひかりがまどをたたく",
+          "めをさましてきょうをはじめよう",
+          "ねむけをふきとばしてたちあがろう",
+          "あたらしいいちにちがはじまる",
+          "ふとんからでてかおをあらおう",
+          "たいようがのぼりとりがうたう",
+          "あさごはんをたべてしゅっぱつだ",
+          "きょうもげんきにがんばろう"
+        ];
+
+        var STORAGE_KEY = "typing-alarm-v2";
+        var WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
+        var REPEAT_LABELS = {
+          once: "1回だけ",
+          daily: "毎日",
+          weekdays: "平日（月〜金）",
+          custom: "曜日を指定"
+        };
+
+        var clockMain = document.getElementById("clockMain");
+        var clockSec = document.getElementById("clockSec");
+        var todayDate = document.getElementById("todayDate");
+        var nextMain = document.getElementById("nextMain");
+        var nextSub = document.getElementById("nextSub");
+        var alarmList = document.getElementById("alarmList");
+        var emptyNote = document.getElementById("emptyNote");
+        var presetWeekdayBtn = document.getElementById("presetWeekdayBtn");
+        var addBtn = document.getElementById("addBtn");
+        var volumeSlider = document.getElementById("volumeSlider");
+        var volumeValue = document.getElementById("volumeValue");
+        var volumeLabel = document.getElementById("volumeLabel");
+        var previewBtn = document.getElementById("previewBtn");
+        var previewStatus = document.getElementById("previewStatus");
+        var testBtn = document.getElementById("testBtn");
+        var testStatus = document.getElementById("testStatus");
+        var doneBanner = document.getElementById("doneBanner");
+        var doneDetail = document.getElementById("doneDetail");
+        var ringScreen = document.getElementById("ringScreen");
+        var ringTime = document.getElementById("ringTime");
+        var ringAlarmLabel = document.getElementById("ringAlarmLabel");
+        var challengeText = document.getElementById("challengeText");
+        var typeInput = document.getElementById("typeInput");
+        var feedback = document.getElementById("feedback");
+        var fadeNote = document.getElementById("fadeNote");
+        var ringLate = document.getElementById("ringLate");
+        var blackoutBtn = document.getElementById("blackoutBtn");
+        var blackoutOverlay = document.getElementById("blackoutOverlay");
+        var battStartPctEl = document.getElementById("battStartPct");
+        var battEndPctEl = document.getElementById("battEndPct");
+        var battStartTimeEl = document.getElementById("battStartTime");
+        var battEndTimeEl = document.getElementById("battEndTime");
+        var battCalcBtn = document.getElementById("battCalcBtn");
+        var battErrorEl = document.getElementById("battError");
+        var battResultEl = document.getElementById("battResult");
+        var battResultMain = document.getElementById("battResultMain");
+        var battElapsedEl = document.getElementById("battElapsed");
+        var battUsedEl = document.getElementById("battUsed");
+        var battPerHourEl = document.getElementById("battPerHour");
+        var battProj6El = document.getElementById("battProj6");
+        var battProj8El = document.getElementById("battProj8");
+        var battProj10El = document.getElementById("battProj10");
+        var battHistoryList = document.getElementById("battHistoryList");
+        var battHistoryEmpty = document.getElementById("battHistoryEmpty");
+        var battClearBtn = document.getElementById("battClearBtn");
+        var battSessionNote = document.getElementById("battSessionNote");
+        var battJudgementEl = document.getElementById("battJudgement");
+        var battJudgementTitle = document.getElementById("battJudgementTitle");
+        var battJudgementText = document.getElementById("battJudgementText");
+        var battHalfFlag = document.getElementById("battHalfFlag");
+        var wakeStatus = document.getElementById("wakeStatus");
+        var wakeStatusTitle = document.getElementById("wakeStatusTitle");
+        var wakeStatusText = document.getElementById("wakeStatusText");
+        var wakeRetryBtn = document.getElementById("wakeRetryBtn");
+        var guideStepPreview = document.getElementById("guideStepPreview");
+        var guideStepTest = document.getElementById("guideStepTest");
+        var readyResult = document.getElementById("readyResult");
+        var readyTitle = document.getElementById("readyTitle");
+        var readyText = document.getElementById("readyText");
+        var chkIds = ["chkSilent", "chkVolume", "chkForeground", "chkCharging", "chkBackup"];
+        var chkEls = chkIds.map(function (id) { return document.getElementById(id); });
+
+        var alarms = [];
+        var ringing = false;
+        var ringingAlarmId = null;
+        var ringingIsTest = false;
+        var challenge = "";
+        var mistakes = 0;
+        var audioCtx = null;
+        var beepTimer = null;
+        var wakeLock = null;
+        var ringStartedAt = null;
+        var previewTimer = null;
+        var previewTimeout = null;
+        var previewing = false;
+        var testTimeout = null;
+        var idCounter = 0;
+        var vibrateTimer = null;
+        var ringingLateMs = 0;
+        var previewDone = false;
+        var testDone = false;
+        var blackoutActive = false;
+        var blackoutEnteredAt = null;
+        var blackoutExitedAt = null;
+        var tickTimerId = null;
+        var wakeState = "off"; /* off | active | unsupported | failed */
+
+        var STRENGTH_CAPS = { gentle: 0.10, standard: 0.22, strong: 0.40 };
+        var FADE_DURATIONS = { slow: 25000, normal: 12000, fast: 5000 };
+        var soundStrength = "standard";
+        var fadeSpeed = "slow";
+        function hardCapGain() { return STRENGTH_CAPS[soundStrength] || STRENGTH_CAPS.standard; }
+        function fadeMs() { return FADE_DURATIONS[fadeSpeed] || FADE_DURATIONS.slow; }
+        function setAudioSessionPlayback() {
+          try {
+            if ("audioSession" in navigator && navigator.audioSession) {
+              navigator.audioSession.type = "playback";
+            }
+          } catch (e) {}
+        }
+
+        function pad(n) { return (n < 10 ? "0" : "") + n; }
+        function fmtHM(d) { return pad(d.getHours()) + ":" + pad(d.getMinutes()); }
+        function fmtDate(d) {
+          return (d.getMonth() + 1) + "月" + d.getDate() + "日（" + WEEKDAYS[d.getDay()] + "）";
+        }
+        function newId() {
+          idCounter++;
+          return "a" + Date.now().toString(36) + idCounter;
+        }
+
+        /* ---------- 保存（このブラウザ内のみ） ---------- */
+        function saveState() {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({
+              alarms: alarms,
+              volume: parseInt(volumeSlider.value, 10),
+              strength: soundStrength,
+              fade: fadeSpeed
+            }));
+          } catch (e) { /* 保存できない環境ではそのまま使う */ }
+        }
+        function loadState() {
+          var data = null;
+          try {
+            var raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) data = JSON.parse(raw);
+          } catch (e) { data = null; }
+          if (data && Object.prototype.toString.call(data.alarms) === "[object Array]" && data.alarms.length) {
+            alarms = data.alarms.filter(function (a) {
+              return a && typeof a.time === "string" && REPEAT_LABELS[a.repeat];
+            }).map(function (a) {
+              return {
+                id: a.id || newId(),
+                time: a.time,
+                label: typeof a.label === "string" ? a.label : "",
+                repeat: a.repeat,
+                days: (a.days || []).filter(function (d) { return d >= 0 && d <= 6; }),
+                enabled: a.enabled !== false,
+                vibrate: a.vibrate !== false
+              };
+            });
+            if (typeof data.volume === "number" && data.volume >= 5 && data.volume <= 100) {
+              volumeSlider.value = data.volume;
+            }
+            if (data.strength && STRENGTH_CAPS[data.strength]) soundStrength = data.strength;
+            if (data.fade && FADE_DURATIONS[data.fade]) fadeSpeed = data.fade;
+          }
+          if (!alarms.length) {
+            alarms = [{
+              id: newId(),
+              time: "07:00",
+              label: "",
+              repeat: "weekdays",
+              days: [1, 2, 3, 4, 5],
+              enabled: true,
+              vibrate: true
+            }];
+          }
+        }
+
+        /* ---------- 次回日時の計算 ---------- */
+        function effectiveDays(alarm) {
+          if (alarm.repeat === "daily") return [0, 1, 2, 3, 4, 5, 6];
+          if (alarm.repeat === "weekdays") return [1, 2, 3, 4, 5];
+          if (alarm.repeat === "custom") return alarm.days.slice();
+          return null; // once
+        }
+        function computeNext(alarm, from) {
+          var parts = alarm.time.split(":");
+          if (parts.length !== 2) return null;
+          var hh = parseInt(parts[0], 10), mm = parseInt(parts[1], 10);
+          if (isNaN(hh) || isNaN(mm)) return null;
+          var days = effectiveDays(alarm);
+          for (var i = 0; i <= 8; i++) {
+            var cand = new Date(from.getFullYear(), from.getMonth(), from.getDate() + i, hh, mm, 0, 0);
+            if (cand <= from) continue;
+            if (days && days.indexOf(cand.getDay()) === -1) continue;
+            return cand;
+          }
+          return null;
+        }
+        function findNext(now) {
+          var best = null;
+          for (var i = 0; i < alarms.length; i++) {
+            if (!alarms[i].enabled) continue;
+            var n = computeNext(alarms[i], now);
+            if (n && (!best || n < best.date)) best = { alarm: alarms[i], date: n };
+          }
+          return best;
+        }
+        function repeatSummary(alarm) {
+          if (alarm.repeat === "custom") {
+            if (!alarm.days.length) return "曜日が選ばれていません";
+            var sorted = alarm.days.slice().sort(function (a, b) { return a - b; });
+            return sorted.map(function (d) { return WEEKDAYS[d]; }).join("・") + "曜日";
+          }
+          return REPEAT_LABELS[alarm.repeat];
+        }
+        function describeNext(alarm, date, now) {
+          if (!date) return "次回なし";
+          var dayWord = date.getDate() === now.getDate() ? "今日" :
+            (new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getDate() === date.getDate() ? "明日" : fmtDate(date));
+          return dayWord + " " + fmtHM(date);
+        }
+
+        /* ---------- 次のアラーム表示 ---------- */
+        function updateNextBanner(now) {
+          var next = findNext(now || new Date());
+          if (!next) {
+            nextMain.textContent = "セットされていません";
+            nextSub.textContent = alarms.length ? "オンになっているアラームがありません" : "アラームを追加してください";
+            return;
+          }
+          var labelPart = next.alarm.label ? "「" + next.alarm.label + "」 " : "";
+          nextMain.textContent = labelPart + fmtDate(next.date) + " " + fmtHM(next.date);
+          var diffMs = next.date - (now || new Date());
+          var totalMin = Math.max(0, Math.round(diffMs / 60000));
+          var h = Math.floor(totalMin / 60), m = totalMin % 60;
+          var remain = h > 0 ? "あと約" + h + "時間" + m + "分" : "あと約" + m + "分";
+          nextSub.textContent = repeatSummary(next.alarm) + " ・ " + remain + "後に鳴ります";
+        }
+        var cachedTarget = null; // { alarmId, date } 鳴らすべき次回（tickの間引きで取りこぼさないため保持）
+        function armNext() {
+          var next = findNext(new Date());
+          cachedTarget = next ? { alarmId: next.alarm.id, date: next.date } : null;
+        }
+        function refreshNextTexts() {
+          var now = new Date();
+          armNext();
+          updateNextBanner(now);
+          var nodes = alarmList.querySelectorAll("[data-next-for]");
+          for (var i = 0; i < nodes.length; i++) {
+            var alarm = getAlarm(nodes[i].getAttribute("data-next-for"));
+            if (!alarm) continue;
+            nodes[i].innerHTML = "";
+            if (!alarm.enabled) {
+              nodes[i].textContent = "オフになっています";
+            } else {
+              var n = computeNext(alarm, now);
+              if (!n) {
+                nodes[i].textContent = "次回なし（曜日を選んでください）";
+              } else {
+                nodes[i].appendChild(document.createTextNode("次回："));
+                var s = document.createElement("strong");
+                s.textContent = describeNext(alarm, n, now);
+                nodes[i].appendChild(s);
+              }
+            }
+          }
+        }
+
+        /* ---------- アラーム一覧の描画 ---------- */
+        function getAlarm(id) {
+          for (var i = 0; i < alarms.length; i++) if (alarms[i].id === id) return alarms[i];
+          return null;
+        }
+        function renderAlarms() {
+          alarmList.innerHTML = "";
+          emptyNote.hidden = alarms.length > 0;
+          alarms.forEach(function (alarm) {
+            var card = document.createElement("div");
+            card.className = "alarm-card" + (alarm.enabled ? "" : " off");
+
+            var top = document.createElement("div");
+            top.className = "alarm-top";
+            var grow = document.createElement("div");
+            grow.className = "grow";
+
+            var timeInput = document.createElement("input");
+            timeInput.type = "time";
+            timeInput.value = alarm.time;
+            timeInput.setAttribute("aria-label", "アラーム時刻");
+            timeInput.addEventListener("change", function () {
+              if (timeInput.value) { alarm.time = timeInput.value; saveState(); refreshNextTexts(); }
+            });
+
+            var labelInput = document.createElement("input");
+            labelInput.type = "text";
+            labelInput.className = "label-input";
+            labelInput.value = alarm.label;
+            labelInput.placeholder = "ラベル（例：起床、子どもを起こす）";
+            labelInput.maxLength = 30;
+            labelInput.setAttribute("aria-label", "ラベル");
+            labelInput.addEventListener("change", function () {
+              alarm.label = labelInput.value;
+              saveState(); refreshNextTexts();
+            });
+
+            grow.appendChild(timeInput);
+            grow.appendChild(labelInput);
+
+            var switchWrap = document.createElement("div");
+            switchWrap.className = "switch-wrap";
+            var sw = document.createElement("button");
+            sw.type = "button";
+            sw.className = "switch";
+            sw.setAttribute("role", "switch");
+            sw.setAttribute("aria-checked", alarm.enabled ? "true" : "false");
+            sw.setAttribute("aria-label", "アラームのオン・オフ");
+            var knob = document.createElement("span");
+            knob.className = "knob";
+            sw.appendChild(knob);
+            sw.addEventListener("click", function () {
+              alarm.enabled = !alarm.enabled;
+              saveState(); renderAlarms();
+              if (alarm.enabled) { primeAudio(); requestWakeLock(); }
+              else if (!anyEnabled()) releaseWakeLock();
+              updateWakeUI();
+            });
+            var cap = document.createElement("div");
+            cap.className = "switch-caption";
+            cap.textContent = alarm.enabled ? "オン" : "オフ";
+            switchWrap.appendChild(sw);
+            switchWrap.appendChild(cap);
+
+            top.appendChild(grow);
+            top.appendChild(switchWrap);
+            card.appendChild(top);
+
+            var repeatRow = document.createElement("div");
+            repeatRow.className = "repeat-row";
+            var rLabel = document.createElement("label");
+            rLabel.className = "field-label";
+            rLabel.textContent = "繰り返し";
+            var select = document.createElement("select");
+            select.className = "repeat-select";
+            select.setAttribute("aria-label", "繰り返し");
+            ["once", "daily", "weekdays", "custom"].forEach(function (key) {
+              var opt = document.createElement("option");
+              opt.value = key;
+              opt.textContent = REPEAT_LABELS[key];
+              if (alarm.repeat === key) opt.selected = true;
+              select.appendChild(opt);
+            });
+            select.addEventListener("change", function () {
+              if (select.value === "custom" && alarm.repeat !== "custom") {
+                var eff = effectiveDays(alarm);
+                alarm.days = eff ? eff.slice() : [1, 2, 3, 4, 5];
+              }
+              alarm.repeat = select.value;
+              saveState(); renderAlarms();
+            });
+            repeatRow.appendChild(rLabel);
+            repeatRow.appendChild(select);
+            card.appendChild(repeatRow);
+
+            if (alarm.repeat === "custom") {
+              var daysRow = document.createElement("div");
+              daysRow.className = "days-row";
+              [1, 2, 3, 4, 5, 6, 0].forEach(function (d) {
+                var chip = document.createElement("button");
+                chip.type = "button";
+                chip.className = "day-chip";
+                chip.textContent = WEEKDAYS[d];
+                var on = alarm.days.indexOf(d) !== -1;
+                chip.setAttribute("aria-pressed", on ? "true" : "false");
+                chip.setAttribute("aria-label", WEEKDAYS[d] + "曜日");
+                chip.addEventListener("click", function () {
+                  var idx = alarm.days.indexOf(d);
+                  if (idx === -1) alarm.days.push(d); else alarm.days.splice(idx, 1);
+                  saveState(); renderAlarms();
+                });
+                daysRow.appendChild(chip);
+              });
+              card.appendChild(daysRow);
+            } else {
+              var sum = document.createElement("div");
+              sum.className = "days-summary";
+              sum.textContent = repeatSummary(alarm);
+              card.appendChild(sum);
+            }
+
+            var meta = document.createElement("div");
+            meta.className = "alarm-meta";
+            var nextPer = document.createElement("div");
+            nextPer.className = "next-per";
+            nextPer.setAttribute("data-next-for", alarm.id);
+            var btns = document.createElement("div");
+            btns.className = "meta-btns";
+
+            var vibBtn = document.createElement("button");
+            vibBtn.type = "button";
+            vibBtn.className = "btn-small";
+            vibBtn.textContent = "振動";
+            vibBtn.setAttribute("aria-pressed", alarm.vibrate ? "true" : "false");
+            vibBtn.setAttribute("aria-label", "振動のオン・オフ");
+            vibBtn.addEventListener("click", function () {
+              alarm.vibrate = !alarm.vibrate;
+              saveState(); renderAlarms();
+            });
+
+            var delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "btn-small btn-delete";
+            delBtn.textContent = "削除";
+            delBtn.setAttribute("aria-label", "このアラームを削除");
+            delBtn.addEventListener("click", function () {
+              alarms = alarms.filter(function (a) { return a.id !== alarm.id; });
+              saveState(); renderAlarms();
+              if (!anyEnabled()) releaseWakeLock(); else updateWakeUI();
+            });
+
+            btns.appendChild(vibBtn);
+            btns.appendChild(delBtn);
+            meta.appendChild(nextPer);
+            meta.appendChild(btns);
+            card.appendChild(meta);
+
+            alarmList.appendChild(card);
+          });
+          refreshNextTexts();
+        }
+
+        function addAlarm(preset) {
+          var alarm = {
+            id: newId(),
+            time: preset && preset.time ? preset.time : "07:00",
+            label: preset && preset.label ? preset.label : "",
+            repeat: preset && preset.repeat ? preset.repeat : "weekdays",
+            days: preset && preset.days ? preset.days.slice() : [1, 2, 3, 4, 5],
+            enabled: true,
+            vibrate: true
+          };
+          alarms.push(alarm);
+          saveState(); renderAlarms();
+          primeAudio(); requestWakeLock();
+          return alarm;
+        }
+        presetWeekdayBtn.addEventListener("click", function () {
+          addAlarm({ time: "07:00", repeat: "weekdays", days: [1, 2, 3, 4, 5] });
+        });
+        addBtn.addEventListener("click", function () { addAlarm(null); });
+
+        /* ---------- 時計と判定 ---------- */
+        function setTickIntervalMs(ms) {
+          if (tickTimerId) clearInterval(tickTimerId);
+          tickTimerId = setInterval(tick, ms);
+        }
+        function tick() {
+          var now = new Date();
+          /* 暗転中は省電力：時計・日付・次回バナーのDOM更新とアニメーションを止め、
+             アラーム時刻の判定だけを行う。通常時は下で即座に表示を復帰させる。 */
+          if (blackoutActive) {
+            if (!ringing) {
+              if (!cachedTarget) armNext();
+              if (cachedTarget && now >= cachedTarget.date) {
+                var balarm = getAlarm(cachedTarget.alarmId);
+                var blateMs = now.getTime() - cachedTarget.date.getTime();
+                cachedTarget = null;
+                if (balarm && balarm.enabled) startRinging(balarm, false, blateMs);
+              }
+            }
+            return;
+          }
+          clockMain.textContent = fmtHM(now);
+          clockSec.textContent = " " + pad(now.getSeconds());
+          todayDate.textContent =
+            now.getFullYear() + "年" + (now.getMonth() + 1) + "月" + now.getDate() +
+            "日（" + WEEKDAYS[now.getDay()] + "）";
+          if (!ringing) {
+            updateNextBanner(now);
+            if (!cachedTarget) armNext();
+            if (cachedTarget && now >= cachedTarget.date) {
+              var alarm = getAlarm(cachedTarget.alarmId);
+              var lateMs = now.getTime() - cachedTarget.date.getTime();
+              cachedTarget = null;
+              if (alarm && alarm.enabled) startRinging(alarm, false, lateMs);
+            }
+          }
+        }
+
+        /* ---------- 音量 ---------- */
+        function getVolumeRatio() {
+          var v = parseInt(volumeSlider.value, 10);
+          if (isNaN(v)) v = 30;
+          return v / 100;
+        }
+        function getPeakGain() {
+          var cap = hardCapGain();
+          return Math.min(cap, getVolumeRatio() * cap);
+        }
+        function volumeLabelFor(v) {
+          if (v <= 25) return "とても小さめ";
+          if (v <= 45) return "小さめ";
+          if (v <= 70) return "ふつう";
+          return "やや大きめ（でも上限は控えめ）";
+        }
+        function updateVolumeUI() {
+          var v = parseInt(volumeSlider.value, 10);
+          if (isNaN(v)) v = 30;
+          volumeValue.textContent = v + "%";
+          volumeLabel.textContent = volumeLabelFor(v);
+        }
+        volumeSlider.addEventListener("input", function () { updateVolumeUI(); saveState(); });
+
+        function fadeFactor() {
+          if (!ringStartedAt) return 1;
+          var elapsed = Date.now() - ringStartedAt;
+          var t = Math.min(1, Math.max(0, elapsed / fadeMs()));
+          var eased = t * t * (3 - 2 * t);
+          return 0.04 + 0.96 * eased;
+        }
+        function updateFadeNote() {
+          if (!ringStartedAt) { fadeNote.textContent = "音量はゆっくり上がっています"; return; }
+          var elapsed = Date.now() - ringStartedAt;
+          if (elapsed >= fadeMs()) {
+            fadeNote.textContent = "音量は設定した最大になりました";
+          } else {
+            var remain = Math.ceil((fadeMs() - elapsed) / 1000);
+            fadeNote.textContent = "音量はゆっくり上がっています（最大まであと約" + remain + "秒）";
+          }
+        }
+
+        /* ---------- 音（Web Audio・柔らかい音色＋ゆっくりフェードイン） ---------- */
+        function ensureAudio() {
+          setAudioSessionPlayback();
+          if (!audioCtx) {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) audioCtx = new AC();
+          }
+          if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+        }
+        function toneOnce(when, freq, dur, peak) {
+          if (!audioCtx || peak <= 0.0002) return;
+          var osc = audioCtx.createOscillator();
+          var gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = freq;
+          var attack = Math.min(0.14, dur * 0.35);
+          var safePeak = Math.max(0.0002, peak);
+          gain.gain.setValueAtTime(0.0001, when);
+          gain.gain.exponentialRampToValueAtTime(safePeak, when + attack);
+          gain.gain.setValueAtTime(safePeak, when + Math.max(attack, dur - 0.35));
+          gain.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(when);
+          osc.stop(when + dur + 0.05);
+        }
+        function playChime(peak) {
+          if (!audioCtx) return;
+          var t = audioCtx.currentTime + 0.02;
+          var strong = soundStrength === "strong";
+          /* 「しっかり」では倍音を薄く重ねて聞き取りやすくする（合計が安全上限を超えないよう基音を少し抑える） */
+          var base = strong ? peak * 0.72 : peak;
+          toneOnce(t, 523.25, 1.05, base * 0.9);
+          toneOnce(t + 0.42, 659.25, 1.05, base * 0.85);
+          toneOnce(t + 0.84, 783.99, 1.25, base);
+          if (strong) {
+            toneOnce(t, 1046.5, 1.05, peak * 0.22);
+            toneOnce(t + 0.42, 1318.5, 1.05, peak * 0.2);
+            toneOnce(t + 0.84, 1567.98, 1.25, peak * 0.24);
+            toneOnce(t + 0.84, 1046.5, 1.25, peak * 0.14);
+          }
+        }
+        function beepPattern() {
+          if (!audioCtx) return;
+          playChime(getPeakGain() * fadeFactor());
+          updateFadeNote();
+        }
+        function startSound() {
+          ensureAudio();
+          ringStartedAt = Date.now();
+          updateFadeNote();
+          beepPattern();
+          beepTimer = setInterval(beepPattern, 2600);
+        }
+        function stopSound() {
+          if (beepTimer) { clearInterval(beepTimer); beepTimer = null; }
+          ringStartedAt = null;
+        }
+
+        /* ---------- 音の試聴（プレビュー） ---------- */
+        function stopPreview() {
+          if (previewTimer) { clearInterval(previewTimer); previewTimer = null; }
+          if (previewTimeout) { clearTimeout(previewTimeout); previewTimeout = null; }
+          previewing = false;
+          previewBtn.textContent = "▶ 音を試す（約4秒）";
+          previewBtn.classList.remove("playing");
+          previewBtn.setAttribute("aria-pressed", "false");
+        }
+        function startPreview() {
+          if (ringing) { previewStatus.textContent = "アラーム鳴動中は試聴できません。"; return; }
+          setAudioSessionPlayback();
+          ensureAudio();
+          if (!audioCtx) { previewStatus.textContent = "この端末では音を再生できませんでした。"; return; }
+          stopPreview();
+          previewing = true;
+          previewBtn.textContent = "■ 試聴を止める";
+          previewBtn.classList.add("playing");
+          previewBtn.setAttribute("aria-pressed", "true");
+          previewStatus.textContent = "最大音量で試聴中… 本番はこの音量まで選んだ速さでゆっくり上がります。";
+          playChime(getPeakGain());
+          previewTimer = setInterval(function () { playChime(getPeakGain()); }, 2600);
+          previewTimeout = setTimeout(function () {
+            stopPreview();
+            previewDone = true; updateReadiness();
+            previewStatus.textContent = "試聴が終わりました。この音量でよければ、そのままお使いください。（手順1 完了）";
+          }, 4200);
+        }
+        previewBtn.addEventListener("click", function () {
+          if (previewing) { stopPreview(); previewStatus.textContent = "試聴を止めました。"; }
+          else startPreview();
+        });
+
+        /* ---------- テスト（10秒後） ---------- */
+        testBtn.addEventListener("click", function () {
+          if (ringing) return;
+          primeAudio(); requestWakeLock();
+          if (testTimeout) clearTimeout(testTimeout);
+          testStatus.textContent = "テスト：10秒後に鳴ります。このまま画面を切り替えずにお待ちください。";
+          testTimeout = setTimeout(function () {
+            testTimeout = null;
+            if (!ringing) startRinging(null, true, 0);
+          }, 10000);
+        });
+
+        /* ---------- 画面スリープ防止（Wake Lock） ---------- */
+        function anyEnabled() {
+          return alarms.some(function (a) { return a.enabled; });
+        }
+        function updateWakeUI() {
+          wakeStatus.classList.remove("active", "failed", "unsupported");
+          wakeRetryBtn.hidden = true;
+          if (!anyEnabled() && !ringing) {
+            wakeState = "off";
+            wakeStatusTitle.textContent = "画面スリープ防止：オフ（アラームがオフです）";
+            wakeStatusText.textContent = "アラームをオンにすると、対応端末では画面が消えにくくなります。";
+            return;
+          }
+          if (!("wakeLock" in navigator)) {
+            wakeState = "unsupported";
+            wakeStatus.classList.add("unsupported");
+            wakeStatusTitle.textContent = "画面スリープ防止：この端末・ブラウザは非対応です";
+            wakeStatusText.textContent = "画面が自動で消える設定だと鳴らないことがあります。端末の自動ロックを長めにし、このページを前面にしたまま充電してください。";
+            return;
+          }
+          if (wakeState === "active") {
+            wakeStatus.classList.add("active");
+            wakeStatusTitle.textContent = "画面スリープ防止：有効です（画面はついたままになります）";
+            wakeStatusText.textContent = "電池を多く使うため、必ず充電しながら使ってください。それでもOSにより解除されることがあります。";
+          } else if (wakeState === "failed") {
+            wakeStatus.classList.add("failed");
+            wakeStatusTitle.textContent = "画面スリープ防止：有効化に失敗しました";
+            wakeStatusText.textContent = "画面が消えると鳴らないことがあります。下のボタンでもう一度試すか、端末の自動ロックを長めにして充電してください。";
+            wakeRetryBtn.hidden = false;
+          } else {
+            wakeStatusTitle.textContent = "画面スリープ防止：待機中";
+            wakeStatusText.textContent = "画面に触れるなどの操作で有効化を試みます。充電しながら使ってください。";
+          }
+        }
+        function requestWakeLock() {
+          if (!anyEnabled() && !ringing) { updateWakeUI(); return; }
+          if (!("wakeLock" in navigator)) { wakeState = "unsupported"; updateWakeUI(); return; }
+          if (wakeLock) { updateWakeUI(); return; }
+          navigator.wakeLock.request("screen").then(function (lock) {
+            wakeLock = lock;
+            wakeState = "active";
+            lock.addEventListener("release", function () {
+              wakeLock = null;
+              if (wakeState === "active") wakeState = "off";
+              updateWakeUI();
+              if (document.visibilityState === "visible" && (anyEnabled() || ringing)) requestWakeLock();
+            });
+            updateWakeUI();
+          }).catch(function () {
+            wakeLock = null;
+            wakeState = "failed";
+            updateWakeUI();
+          });
+        }
+        function releaseWakeLock() {
+          if (wakeLock) { var l = wakeLock; wakeLock = null; wakeState = "off"; l.release().catch(function () {}); }
+          updateWakeUI();
+        }
+        wakeRetryBtn.addEventListener("click", function () { primeAudio(); requestWakeLock(); });
+        /* 音の解錠：ほぼ無音の短い音で AudioContext を起こしておく */
+        function primeAudio() {
+          setAudioSessionPlayback();
+          ensureAudio();
+          if (!audioCtx) return;
+          try { toneOnce(audioCtx.currentTime + 0.02, 440, 0.06, 0.0005); } catch (e) {}
+        }
+        function repairAudio() {
+          setAudioSessionPlayback();
+          if (audioCtx && audioCtx.state === "closed") audioCtx = null;
+          if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(function () {});
+          else if (!audioCtx && ringing) ensureAudio();
+        }
+        /* 隠れている間に時刻を過ぎていたら、戻った瞬間に遅れとして鳴らす */
+        function checkMissedAlarm() {
+          if (ringing) return;
+          if (!cachedTarget) armNext();
+          if (cachedTarget && new Date() >= cachedTarget.date) {
+            var alarm = getAlarm(cachedTarget.alarmId);
+            var lateMs = Date.now() - cachedTarget.date.getTime();
+            cachedTarget = null;
+            if (alarm && alarm.enabled) startRinging(alarm, false, lateMs);
+          }
+        }
+        function onReturnToForeground() {
+          repairAudio();
+          if (anyEnabled() || ringing) requestWakeLock();
+          checkMissedAlarm();
+          updateWakeUI();
+        }
+        document.addEventListener("visibilitychange", function () {
+          if (document.visibilityState === "visible") onReturnToForeground();
+        });
+        window.addEventListener("pageshow", onReturnToForeground);
+        window.addEventListener("focus", onReturnToForeground);
+        /* ---------- バッテリー測定（入力％から計算・自動取得はしない） ---------- */
+        var BATTERY_KEY = "typing-alarm-battery-v1";
+        var batteryHistory = [];
+        function toLocalInputValue(d) {
+          if (!d) return "";
+          var x = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
+          return x.toISOString().slice(0, 16);
+        }
+        function fmtBattWhen(iso) {
+          var d = new Date(iso);
+          if (isNaN(d.getTime())) return "—";
+          return (d.getMonth() + 1) + "/" + d.getDate() + " " + fmtHM(d);
+        }
+        function fmtHours(h) {
+          if (h < 1) return Math.round(h * 60) + "分";
+          var hh = Math.floor(h); var mm = Math.round((h - hh) * 60);
+          if (mm === 60) { hh += 1; mm = 0; }
+          return mm ? hh + "時間" + mm + "分" : hh + "時間";
+        }
+        function fmtPct(v) {
+          return (Math.round(v * 10) / 10).toString().replace(/\.0$/, "") + "%";
+        }
+        function loadBatteryHistory() {
+          try {
+            var raw = localStorage.getItem(BATTERY_KEY);
+            if (raw) {
+              var arr = JSON.parse(raw);
+              if (Object.prototype.toString.call(arr) === "[object Array]") {
+                batteryHistory = arr.filter(function (m) { return m && typeof m.perHour === "number" && m.startIso && m.endIso; }).slice(0, 5);
+              }
+            }
+          } catch (e) { batteryHistory = []; }
+        }
+        function saveBatteryHistory() {
+          try { localStorage.setItem(BATTERY_KEY, JSON.stringify(batteryHistory.slice(0, 5))); } catch (e) {}
+        }
+        function battJudge(proj8) {
+          /* 判定は「8時間の見込み」で行う：20%以下=比較的安心 / 20%超〜35%=減りが目立つ / 35%超=充電を強く推奨 */
+          if (proj8 <= 20) {
+            return {
+              level: "ok",
+              short: "比較的安心",
+              title: "判定：比較的安心な減り方です",
+              text: "8時間で約" + fmtPct(proj8) + "の見込みです。満タン（100%）で寝れば、朝には約" + Math.max(0, Math.round(100 - proj8)) + "%残る計算になります。一晩で大きく減る心配は小さめです。"
+            };
+          }
+          if (proj8 <= 35) {
+            return {
+              level: "warn",
+              short: "減りが目立つ",
+              title: "判定：減りが目立つペースです",
+              text: "8時間で約" + fmtPct(proj8) + "の見込みです。満タンで寝ても朝には約" + Math.max(0, Math.round(100 - proj8)) + "%まで減る計算です。使えないほどではありませんが、寝る前の残量が少ない日は、充電しながら使う方が安心です。"
+            };
+          }
+          return {
+            level: "danger",
+            short: "充電を強く推奨",
+            title: "判定：充電しながらの使用を強くおすすめします",
+            text: "8時間で約" + fmtPct(proj8) + "の見込みです。満タンで寝ても朝には約" + Math.max(0, Math.round(100 - proj8)) + "%まで減る計算で、一晩で大きく減ります。残量が少ない日は電池切れの心配があるため、就寝中は充電ケーブルをつないでください。"
+          };
+        }
+        function battHalfFlagText(proj8) {
+          if (proj8 >= 50) return "⚠ 注意：8時間で半分以上（約" + fmtPct(proj8) + "）減る見込みです。満タンで寝ても、朝には半分以下になっている計算です。";
+          if (proj8 >= 40) return "⚠ 注意：8時間の見込み（約" + fmtPct(proj8) + "）が、電池の半分（50%）に近づいています。満タンで寝ても朝には半分近くまで減る計算です。";
+          return "";
+        }
+        function renderBatteryHistory() {
+          if (!battHistoryList) return;
+          battHistoryList.innerHTML = "";
+          battHistoryEmpty.hidden = batteryHistory.length > 0;
+          battClearBtn.hidden = batteryHistory.length === 0;
+          batteryHistory.forEach(function (m) {
+            var proj8 = m.perHour * 8;
+            var j = battJudge(proj8);
+            var li = document.createElement("li");
+            var strong = document.createElement("strong");
+            strong.textContent = "1時間あたり 約" + fmtPct(m.perHour) + " 消費";
+            li.appendChild(strong);
+            li.appendChild(document.createElement("br"));
+            var sub = document.createElement("span");
+            sub.className = "bh-sub";
+            sub.textContent = fmtBattWhen(m.startIso) + "（" + m.startPct + "%）→ " + fmtBattWhen(m.endIso) + "（" + m.endPct + "%）・" +
+              fmtHours(m.elapsedHours) + "で " + fmtPct(m.usedPct) + " 使用 ・ 8時間なら約" + fmtPct(proj8);
+            li.appendChild(sub);
+            li.appendChild(document.createElement("br"));
+            var judge = document.createElement("span");
+            judge.className = "bh-judge";
+            var half = battHalfFlagText(proj8);
+            judge.textContent = "8時間の判定：" + j.short + (half ? " ／ 半分近くまで減る見込み" : "");
+            li.appendChild(judge);
+            battHistoryList.appendChild(li);
+          });
+        }
+        function showBattResult(m) {
+          battResultMain.innerHTML = "";
+          battResultMain.appendChild(document.createTextNode("1時間あたり 約" + fmtPct(m.perHour) + " "));
+          var span = document.createElement("span");
+          span.textContent = "のペースでした";
+          battResultMain.appendChild(span);
+          battElapsedEl.textContent = fmtHours(m.elapsedHours);
+          battUsedEl.textContent = m.startPct + "% → " + m.endPct + "%（" + fmtPct(m.usedPct) + "）";
+          battPerHourEl.textContent = "約" + fmtPct(m.perHour);
+          battProj6El.textContent = "約" + fmtPct(m.perHour * 6);
+          battProj8El.textContent = "約" + fmtPct(m.perHour * 8);
+          battProj10El.textContent = "約" + fmtPct(m.perHour * 10);
+          var proj8 = m.perHour * 8;
+          var j = battJudge(proj8);
+          if (battJudgementEl && battJudgementTitle && battJudgementText) {
+            battJudgementEl.classList.remove("ok", "warn", "danger");
+            battJudgementEl.classList.add(j.level);
+            battJudgementTitle.textContent = j.title + "（8時間で約" + fmtPct(proj8) + "）";
+            battJudgementText.textContent = j.text + "この判定は8時間の見込みだけを基準にした目安です。実際の減り方は、その日の明るさ・電波・気温や電池の状態でも変わります。";
+            var half = battHalfFlagText(proj8);
+            if (battHalfFlag) {
+              if (half) { battHalfFlag.textContent = half; battHalfFlag.hidden = false; }
+              else { battHalfFlag.textContent = ""; battHalfFlag.hidden = true; }
+            }
+          }
+          battResultEl.classList.add("show");
+        }
+        function updateBattSessionNote() {
+          if (!battSessionNote) return;
+          if (blackoutEnteredAt) {
+            var txt = "直近の暗転： " + fmtBattWhen(blackoutEnteredAt.toISOString()) + " に開始";
+            if (blackoutExitedAt) txt += " → " + fmtBattWhen(blackoutExitedAt.toISOString()) + " に終了。その時刻を下の欄に入れました。開始％と終了％を入れて計算してください。";
+            else if (blackoutActive) txt += "（暗転中）。タップで戻るかアラームが鳴ると終了時刻が入ります。";
+            else txt += "。";
+            battSessionNote.textContent = txt;
+          }
+        }
+        function onBattCalc() {
+          battErrorEl.textContent = ""; battErrorEl.classList.remove("show");
+          function fail(msg) { battErrorEl.textContent = msg; battErrorEl.classList.add("show"); }
+          var startPct = parseFloat(battStartPctEl.value);
+          var endPct = parseFloat(battEndPctEl.value);
+          var startVal = battStartTimeEl.value; var endVal = battEndTimeEl.value;
+          if (isNaN(startPct) || isNaN(endPct)) { fail("開始時と終了時の残量（%）を両方入れてください。iPhoneの画面で確認した数字です。"); return; }
+          if (startPct < 0 || startPct > 100 || endPct < 0 || endPct > 100) { fail("残量は0〜100%の範囲で入れてください。"); return; }
+          if (!startVal || !endVal) { fail("開始時刻と終了時刻を両方入れてください。暗転を使った場合は自動で入ります。"); return; }
+          var startD = new Date(startVal); var endD = new Date(endVal);
+          if (isNaN(startD.getTime()) || isNaN(endD.getTime()) || endD <= startD) { fail("終了時刻は開始時刻より後にしてください。"); return; }
+          var elapsedHours = (endD - startD) / 3600000;
+          if (elapsedHours < 0.08) { fail("時間が短すぎます（5分以上あけてください）。短時間では％の変化が読み取りにくく、誤差が大きくなります。"); return; }
+          var usedPct = startPct - endPct;
+          if (usedPct < 0) { fail("終了時の方が残量が多くなっています。充電していた場合は消費として測れません。充電なしの期間で測ってください。"); return; }
+          if (usedPct === 0) { fail("残量が減っていませんでした。この期間では1時間あたりの消費を計算できません（充電中だった可能性があります）。"); return; }
+          var perHour = usedPct / elapsedHours;
+          var m = {
+            startPct: startPct, endPct: endPct,
+            startIso: startD.toISOString(), endIso: endD.toISOString(),
+            elapsedHours: Math.round(elapsedHours * 100) / 100,
+            usedPct: usedPct, perHour: Math.round(perHour * 100) / 100,
+            createdAt: new Date().toISOString()
+          };
+          batteryHistory.unshift(m);
+          batteryHistory = batteryHistory.slice(0, 5);
+          saveBatteryHistory(); renderBatteryHistory(); showBattResult(m);
+        }
+        if (battCalcBtn) battCalcBtn.addEventListener("click", onBattCalc);
+        if (battClearBtn) battClearBtn.addEventListener("click", function () {
+          batteryHistory = []; saveBatteryHistory(); renderBatteryHistory();
+          battResultEl.classList.remove("show");
+        });
+
+        /* ---------- 画面を暗くする（疑似画面オフ） ---------- */
+        /* 暗転中はブラウザ側の枠（theme-color が効く範囲）も黒に寄せ、戻るときに復帰させる */
+        function setThemeColorBlack(on) {
+          var metas = document.querySelectorAll('meta[name="theme-color"]');
+          for (var i = 0; i < metas.length; i++) {
+            if (on) {
+              if (!metas[i].hasAttribute("data-orig-content")) {
+                metas[i].setAttribute("data-orig-content", metas[i].getAttribute("content") || "");
+              }
+              metas[i].setAttribute("content", "#000000");
+            } else if (metas[i].hasAttribute("data-orig-content")) {
+              metas[i].setAttribute("content", metas[i].getAttribute("data-orig-content"));
+              metas[i].removeAttribute("data-orig-content");
+            }
+          }
+        }
+        function enterBlackout() {
+          if (ringing) return;
+          blackoutActive = true;
+          blackoutEnteredAt = new Date();
+          blackoutExitedAt = null;
+          document.documentElement.classList.add("is-blackout");
+          document.body.classList.add("is-blackout");
+          setThemeColorBlack(true);
+          blackoutOverlay.classList.add("show");
+          /* バッテリー測定：開始時刻を自動入力（％は本人が後で入れる） */
+          if (battStartTimeEl) battStartTimeEl.value = toLocalInputValue(blackoutEnteredAt);
+          if (battEndTimeEl) battEndTimeEl.value = "";
+          updateBattSessionNote();
+          /* 省電力：間隔を広げ、tick側でもDOM更新を止める */
+          setTickIntervalMs(1000);
+          /* アラームは有効なまま。画面保持も維持する */
+          setAudioSessionPlayback();
+          if (anyEnabled()) requestWakeLock();
+          try { blackoutOverlay.focus({ preventScroll: true }); } catch (e) { try { blackoutOverlay.focus(); } catch (e2) {} }
+        }
+        function exitBlackout() {
+          if (!blackoutActive) return;
+          blackoutActive = false;
+          blackoutExitedAt = new Date();
+          document.documentElement.classList.remove("is-blackout");
+          document.body.classList.remove("is-blackout");
+          setThemeColorBlack(false);
+          blackoutOverlay.classList.remove("show");
+          if (battEndTimeEl && blackoutExitedAt) battEndTimeEl.value = toLocalInputValue(blackoutExitedAt);
+          updateBattSessionNote();
+          /* 通常表示へ復帰：更新間隔を戻し、即座に時計を合わせる */
+          setTickIntervalMs(250);
+          try { if (document.activeElement === blackoutOverlay) blackoutOverlay.blur(); } catch (e) {}
+          tick();
+        }
+        if (blackoutBtn) blackoutBtn.addEventListener("click", function () { enterBlackout(); });
+        if (blackoutOverlay) {
+          blackoutOverlay.addEventListener("click", function () { exitBlackout(); });
+          blackoutOverlay.addEventListener("keydown", function (e) {
+            if (e.key === "Enter" || e.key === " " || e.key === "Escape") {
+              e.preventDefault();
+              exitBlackout();
+            }
+          });
+        }
+
+        /* ---------- 就寝前ガイドの準備状況（保存しない） ---------- */
+        function updateReadiness() {
+          function setStep(el, done) {
+            el.classList.toggle("done", done);
+            el.querySelector(".st").textContent = done ? "完了 ✓" : "未実施";
+          }
+          setStep(guideStepPreview, previewDone);
+          setStep(guideStepTest, testDone);
+          var checked = chkEls.filter(function (c) { return c && c.checked; }).length;
+          var total = (previewDone ? 1 : 0) + (testDone ? 1 : 0) + checked;
+          readyResult.classList.remove("ready");
+          if (previewDone && testDone && checked === 5) {
+            readyResult.classList.add("ready");
+            readyTitle.textContent = "準備状況：できる対策はそろいました";
+            readyText.textContent = "試聴・テスト・5つの確認が完了しています。ただし、これは「必ず鳴る」保証ではありません。他のアプリに切り替える・画面をロックする・ページを閉じると鳴らないか遅れます。このページを前面に、画面をつけたまま充電してください。";
+          } else {
+            readyTitle.textContent = "準備状況：あと " + (7 - total) + " 項目です";
+            var missing = [];
+            if (!previewDone) missing.push("手順1の試聴");
+            if (!testDone) missing.push("手順2の10秒テスト");
+            if (checked < 5) missing.push("確認チェック " + checked + " / 5");
+            readyText.textContent = "残り：" + missing.join("、") + "。すべてそろっても保証にはなりませんが、気づける可能性が一番上がります。";
+          }
+        }
+        chkEls.forEach(function (c) { if (c) c.addEventListener("change", updateReadiness); });
+
+        /* ---------- 鳴動とタイピング解除 ---------- */
+        function renderChallenge(typed) {
+          challengeText.innerHTML = "";
+          for (var i = 0; i < challenge.length; i++) {
+            var span = document.createElement("span");
+            span.className = "ch";
+            span.textContent = challenge[i];
+            if (i < typed.length) {
+              span.classList.add(typed[i] === challenge[i] ? "done" : "wrong");
+            } else if (i === typed.length) {
+              span.classList.add("current");
+            }
+            challengeText.appendChild(span);
+          }
+        }
+
+        function startRinging(alarm, isTest, lateMs) {
+          exitBlackout();
+          setAudioSessionPlayback();
+          repairAudio();
+          stopPreview();
+          previewStatus.textContent = "寝る前に、選んだ強さで実際の最大音量を確認できます。";
+          ringing = true;
+          ringingAlarmId = alarm ? alarm.id : null;
+          ringingIsTest = !!isTest;
+          ringingLateMs = lateMs || 0;
+          if (ringingLateMs >= 30000) {
+            var lateMin = Math.floor(ringingLateMs / 60000);
+            var lateSec = Math.floor((ringingLateMs % 60000) / 1000);
+            ringLate.textContent = "⚠ 予定時刻を過ぎて鳴っています（約" + (lateMin > 0 ? lateMin + "分" : "") + lateSec + "秒遅れ）。ページが背面・画面オフだったため遅れた可能性があります。";
+            ringLate.classList.add("show");
+          } else {
+            ringLate.textContent = "";
+            ringLate.classList.remove("show");
+          }
+          challenge = PHRASES[Math.floor(Math.random() * PHRASES.length)];
+          mistakes = 0;
+          typeInput.value = "";
+          ringTime.textContent = fmtHM(new Date());
+          ringAlarmLabel.textContent = isTest ? "テスト" :
+            (alarm && alarm.label ? alarm.label : (alarm ? fmtHM(new Date()) + " のアラーム" : ""));
+          feedback.textContent = "";
+          feedback.classList.remove("error");
+          renderChallenge("");
+          ringScreen.classList.add("show");
+          document.body.style.overflow = "hidden";
+          startSound();
+          requestWakeLock();
+          var useVibrate = isTest ? true : (alarm ? alarm.vibrate : true);
+          if (useVibrate && navigator.vibrate) {
+            try { navigator.vibrate([300, 150, 300, 150, 300]); } catch (e) {}
+            if (vibrateTimer) clearInterval(vibrateTimer);
+            vibrateTimer = setInterval(function () {
+              try { navigator.vibrate([300, 150, 300, 150, 300]); } catch (e) {}
+            }, 3400);
+          }
+          setTimeout(function () { typeInput.focus(); }, 60);
+        }
+
+        function stopRinging() {
+          var wasTest = ringingIsTest;
+          var dismissedAlarm = ringingAlarmId ? getAlarm(ringingAlarmId) : null;
+          ringing = false;
+          ringingAlarmId = null;
+          ringingIsTest = false;
+          ringingLateMs = 0;
+          ringLate.classList.remove("show");
+          if (vibrateTimer) { clearInterval(vibrateTimer); vibrateTimer = null; }
+          stopSound();
+          stopPreview();
+          if (wasTest) { testDone = true; testStatus.textContent = "テスト完了。文字入力で解除できました。（手順2 完了）"; updateReadiness(); }
+          if (navigator.vibrate) { try { navigator.vibrate(0); } catch (e) {} }
+          ringScreen.classList.remove("show");
+          document.body.style.overflow = "";
+
+          var now = new Date();
+          var detail = fmtHM(now) + " に解除しました（入力ミス " + mistakes + " 回）。";
+
+          if (!wasTest && dismissedAlarm) {
+            if (dismissedAlarm.repeat === "once") {
+              dismissedAlarm.enabled = false;
+              detail += "このアラームは1回だけのため、オフにしました。";
+            }
+            saveState();
+          }
+          renderAlarms();
+          var next = findNext(new Date());
+          if (next) {
+            detail += "次は " + fmtDate(next.date) + " " + fmtHM(next.date) +
+              (next.alarm.label ? "「" + next.alarm.label + "」" : "") + " に鳴ります。";
+          } else {
+            detail += "オンになっている次のアラームはありません。";
+          }
+          if (!anyEnabled()) releaseWakeLock();
+          doneDetail.textContent = detail + "今日もよい一日を。";
+          doneBanner.classList.add("show");
+        }
+
+        function normalize(s) { return s.replace(/[\s　]/g, ""); }
+
+        typeInput.addEventListener("input", function () {
+          if (!ringing) return;
+          var typed = normalize(typeInput.value);
+          renderChallenge(typed);
+          if (typed === challenge) {
+            feedback.textContent = "";
+            stopRinging();
+            return;
+          }
+          var wrongAt = -1;
+          for (var i = 0; i < typed.length; i++) {
+            if (typed[i] !== challenge[i]) { wrongAt = i; break; }
+          }
+          if (wrongAt >= 0) {
+            mistakes++;
+            feedback.textContent =
+              (wrongAt + 1) + "文字目が違います。お題は「" + challenge[wrongAt] +
+              "」、入力は「" + typed[wrongAt] + "」です。";
+            feedback.classList.add("error");
+            typeInput.classList.remove("shake");
+            void typeInput.offsetWidth;
+            typeInput.classList.add("shake");
+          } else {
+            feedback.classList.remove("error");
+            feedback.innerHTML = "";
+            var span = document.createElement("span");
+            span.className = "count";
+            span.textContent = typed.length + " / " + challenge.length + " 文字";
+            feedback.appendChild(span);
+            feedback.appendChild(document.createTextNode(" — その調子です"));
+          }
+        });
+
+        ["paste", "drop"].forEach(function (ev) {
+          typeInput.addEventListener(ev, function (e) {
+            e.preventDefault();
+            feedback.textContent = "貼り付けはできません。キーボードで入力してください。";
+            feedback.classList.add("error");
+          });
+        });
+        typeInput.addEventListener("beforeinput", function (e) {
+          if (e.inputType === "insertFromPaste" || e.inputType === "insertFromDrop") e.preventDefault();
+        });
+
+        /* ---------- 強さ・速さの選択 ---------- */
+        function syncSegUI() {
+          var sBtns = document.querySelectorAll("[data-strength]");
+          for (var i = 0; i < sBtns.length; i++) {
+            sBtns[i].setAttribute("aria-pressed", sBtns[i].getAttribute("data-strength") === soundStrength ? "true" : "false");
+          }
+          var fBtns = document.querySelectorAll("[data-fade]");
+          for (var j = 0; j < fBtns.length; j++) {
+            fBtns[j].setAttribute("aria-pressed", fBtns[j].getAttribute("data-fade") === fadeSpeed ? "true" : "false");
+          }
+        }
+        document.querySelectorAll("[data-strength]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            soundStrength = btn.getAttribute("data-strength");
+            setAudioSessionPlayback();
+            syncSegUI(); saveState();
+          });
+        });
+        document.querySelectorAll("[data-fade]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            fadeSpeed = btn.getAttribute("data-fade");
+            syncSegUI(); saveState();
+          });
+        });
+        /* 最初の操作で audioSession を playback に寄せる（対応ブラウザのみ） */
+        var gestureSeen = false;
+        function onFirstGesture() {
+          setAudioSessionPlayback();
+          if (anyEnabled() || ringing) requestWakeLock();
+          if (gestureSeen) return;
+          gestureSeen = true;
+          primeAudio();
+        }
+        ["pointerdown", "touchstart", "keydown", "click"].forEach(function (ev) {
+          document.addEventListener(ev, onFirstGesture, { passive: true });
+        });
+
+        /* ---------- 初期化 ---------- */
+        loadState();
+        loadBatteryHistory();
+        renderBatteryHistory();
+        /* 時刻の初期値：開始は今、終了は明朝の目安として空欄ではなく入力しやすくする（上書き可）。
+           ただし暗転で自動入力された場合はそちらが優先される。 */
+        if (battStartTimeEl && !battStartTimeEl.value) battStartTimeEl.value = toLocalInputValue(new Date());
+        syncSegUI();
+        updateVolumeUI();
+        renderAlarms();
+        updateWakeUI();
+        updateReadiness();
+        tick();
+        setTickIntervalMs(250);
+      })();
+    </script>
+  </body>
+</html>
