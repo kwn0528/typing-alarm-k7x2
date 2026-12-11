@@ -293,6 +293,7 @@
       }
       .seg-btn small { display: block; font-size: 0.76rem; font-weight: 600; opacity: 0.85; }
       .seg-btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+      .seg-row.two-col .seg-btn { flex: 1 1 42%; }
       /* ---- 鳴動画面 ---- */
       .ring {
         position: fixed;
@@ -490,6 +491,16 @@
             <span class="vol-max">大きい</span>
           </div>
 
+          <div class="seg-block" style="margin-top:4px">
+            <span class="field-label" id="soundTypeLabel">音の種類</span>
+            <div class="seg-row two-col" role="group" aria-labelledby="soundTypeLabel">
+              <button type="button" class="seg-btn" data-sound-type="chime" aria-pressed="true">やさしいチャイム<small>今までの音</small></button>
+              <button type="button" class="seg-btn" data-sound-type="birds" aria-pressed="false">鳥のさえずり<small>小鳥の鳴き声風</small></button>
+              <button type="button" class="seg-btn" data-sound-type="beep" aria-pressed="false">電子音<small>ピッという電子音</small></button>
+              <button type="button" class="seg-btn" data-sound-type="bell" aria-pressed="false">ベル<small>目覚まし時計風</small></button>
+            </div>
+          </div>
+
           <div class="seg-block">
             <span class="field-label" id="strengthLabel">音の強さ</span>
             <div class="seg-row" role="group" aria-labelledby="strengthLabel">
@@ -630,6 +641,8 @@
 
         var STRENGTH_CAPS = { gentle: 0.10, standard: 0.22, strong: 0.40 };
         var FADE_DURATIONS = { slow: 25000, normal: 12000, fast: 5000 };
+        var SOUND_TYPES = { chime: true, birds: true, beep: true, bell: true };
+        var soundType = "chime";
         var soundStrength = "standard";
         var fadeSpeed = "slow";
         function hardCapGain() { return STRENGTH_CAPS[soundStrength] || STRENGTH_CAPS.standard; }
@@ -658,6 +671,7 @@
             localStorage.setItem(STORAGE_KEY, JSON.stringify({
               alarms: alarms,
               volume: parseInt(volumeSlider.value, 10),
+              soundType: soundType,
               strength: soundStrength,
               fade: fadeSpeed
             }));
@@ -686,6 +700,7 @@
             if (typeof data.volume === "number" && data.volume >= 5 && data.volume <= 100) {
               volumeSlider.value = data.volume;
             }
+            if (data.soundType && SOUND_TYPES[data.soundType]) soundType = data.soundType;
             if (data.strength && STRENGTH_CAPS[data.strength]) soundStrength = data.strength;
             if (data.fade && FADE_DURATIONS[data.fade]) fadeSpeed = data.fade;
           }
@@ -1064,12 +1079,13 @@
           }
           if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
         }
-        function toneOnce(when, freq, dur, peak) {
+        function toneEx(when, freq, dur, peak, type, freqEnd) {
           if (!audioCtx || peak <= 0.0002) return;
           var osc = audioCtx.createOscillator();
           var gain = audioCtx.createGain();
-          osc.type = "sine";
-          osc.frequency.value = freq;
+          osc.type = type || "sine";
+          osc.frequency.setValueAtTime(freq, when);
+          if (freqEnd) osc.frequency.exponentialRampToValueAtTime(freqEnd, when + dur);
           var attack = Math.min(0.14, dur * 0.35);
           var safePeak = Math.max(0.0002, peak);
           gain.gain.setValueAtTime(0.0001, when);
@@ -1080,6 +1096,9 @@
           gain.connect(audioCtx.destination);
           osc.start(when);
           osc.stop(when + dur + 0.05);
+        }
+        function toneOnce(when, freq, dur, peak) {
+          toneEx(when, freq, dur, peak, "sine");
         }
         function playChime(peak) {
           if (!audioCtx) return;
@@ -1097,9 +1116,65 @@
             toneOnce(t + 0.84, 1046.5, 1.25, peak * 0.14);
           }
         }
+        /* 鳥のさえずり風：周波数が上下する短い音を連ねる */
+        function playBirds(peak) {
+          if (!audioCtx) return;
+          var t = audioCtx.currentTime + 0.02;
+          var p = peak * 0.85;
+          toneEx(t, 2400, 0.16, p, "sine", 3400);
+          toneEx(t + 0.22, 2800, 0.14, p * 0.9, "sine", 3600);
+          toneEx(t + 0.42, 2400, 0.18, p, "sine", 3200);
+          toneEx(t + 0.85, 3200, 0.2, p * 0.9, "sine", 2600);
+          toneEx(t + 1.1, 2600, 0.15, p, "sine", 3500);
+          toneEx(t + 1.55, 2300, 0.17, p * 0.95, "sine", 3300);
+          toneEx(t + 1.78, 2900, 0.14, p * 0.85, "sine", 3700);
+          toneEx(t + 1.98, 2500, 0.2, p, "sine", 3100);
+        }
+        /* 電子音：短い矩形波のビープを3回＋少し高い音で締める（矩形波は耳に強いので控えめに） */
+        function playBeep(peak) {
+          if (!audioCtx) return;
+          var t = audioCtx.currentTime + 0.02;
+          var p = peak * 0.45;
+          toneEx(t, 880, 0.16, p, "square");
+          toneEx(t + 0.28, 880, 0.16, p, "square");
+          toneEx(t + 0.56, 880, 0.16, p, "square");
+          toneEx(t + 1.05, 1174.66, 0.5, p, "square");
+        }
+        /* ベル：倍音を重ねて素早く減衰させ、鐘の響きにする */
+        function bellTone(when, freq, dur, peak) {
+          if (!audioCtx || peak <= 0.0002) return;
+          var partials = [1, 2.02, 2.74, 3.76];
+          var weights = [1, 0.55, 0.32, 0.18];
+          for (var i = 0; i < partials.length; i++) {
+            var osc = audioCtx.createOscillator();
+            var gain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.value = freq * partials[i];
+            var p = Math.max(0.0002, peak * weights[i]);
+            gain.gain.setValueAtTime(0.0001, when);
+            gain.gain.exponentialRampToValueAtTime(p, when + 0.012);
+            gain.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(when);
+            osc.stop(when + dur + 0.05);
+          }
+        }
+        function playBell(peak) {
+          if (!audioCtx) return;
+          var t = audioCtx.currentTime + 0.02;
+          bellTone(t, 660, 1.5, peak * 0.8);
+          bellTone(t + 0.9, 660, 1.6, peak);
+        }
+        function playSound(peak) {
+          if (soundType === "birds") playBirds(peak);
+          else if (soundType === "beep") playBeep(peak);
+          else if (soundType === "bell") playBell(peak);
+          else playChime(peak);
+        }
         function beepPattern() {
           if (!audioCtx) return;
-          playChime(getPeakGain() * fadeFactor());
+          playSound(getPeakGain() * fadeFactor());
           updateFadeNote();
         }
         function startSound() {
@@ -1134,8 +1209,8 @@
           previewBtn.classList.add("playing");
           previewBtn.setAttribute("aria-pressed", "true");
           previewStatus.textContent = "最大音量で試聴中…";
-          playChime(getPeakGain());
-          previewTimer = setInterval(function () { playChime(getPeakGain()); }, 2600);
+          playSound(getPeakGain());
+          previewTimer = setInterval(function () { playSound(getPeakGain()); }, 2600);
           previewTimeout = setTimeout(function () {
             stopPreview();
             previewDone = true;
@@ -1452,6 +1527,10 @@
 
         /* ---------- 強さ・速さの選択 ---------- */
         function syncSegUI() {
+          var tBtns = document.querySelectorAll("[data-sound-type]");
+          for (var k = 0; k < tBtns.length; k++) {
+            tBtns[k].setAttribute("aria-pressed", tBtns[k].getAttribute("data-sound-type") === soundType ? "true" : "false");
+          }
           var sBtns = document.querySelectorAll("[data-strength]");
           for (var i = 0; i < sBtns.length; i++) {
             sBtns[i].setAttribute("aria-pressed", sBtns[i].getAttribute("data-strength") === soundStrength ? "true" : "false");
@@ -1461,6 +1540,13 @@
             fBtns[j].setAttribute("aria-pressed", fBtns[j].getAttribute("data-fade") === fadeSpeed ? "true" : "false");
           }
         }
+        document.querySelectorAll("[data-sound-type]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            soundType = btn.getAttribute("data-sound-type");
+            setAudioSessionPlayback();
+            syncSegUI(); saveState();
+          });
+        });
         document.querySelectorAll("[data-strength]").forEach(function (btn) {
           btn.addEventListener("click", function () {
             soundStrength = btn.getAttribute("data-strength");
