@@ -494,64 +494,6 @@
       body.is-blackout { background: #000000; overflow: hidden; overscroll-behavior: none; }
       /* ---- 省電力（暗転中） ---- */
       body.is-blackout * { animation-play-state: paused !important; }
-      /* ---- バッテリー測定 ---- */
-      .batt-note {
-        background: var(--surface-2); border-radius: 12px; padding: 12px 14px;
-        font-size: 0.88rem; line-height: 1.6; color: var(--ink-soft); margin-bottom: 16px;
-      }
-      .batt-note strong { color: var(--ink); }
-      .batt-session {
-        font-size: 0.88rem; color: var(--ink-soft); background: var(--surface);
-        border: 1px dashed var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; line-height: 1.55;
-      }
-      .batt-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
-      @media (max-width: 480px) { .batt-grid { grid-template-columns: minmax(0, 1fr); } }
-      .batt-field { min-width: 0; }
-      .batt-field input[type="number"], .batt-field input[type="datetime-local"] {
-        width: 100%; max-width: 100%; min-width: 0; font-size: 1rem; padding: 9px 10px; border: 2px solid var(--line);
-        border-radius: 10px; background: var(--surface); color: var(--ink); min-height: 46px;
-        font-variant-numeric: tabular-nums;
-      }
-      .batt-field input[type="number"] { font-size: 1.15rem; font-weight: 700; text-align: center; }
-      .btn-calc {
-        width: 100%; margin-top: 16px; background: var(--accent); color: var(--accent-ink); font-size: 1rem; min-height: 52px;
-      }
-      .batt-result {
-        display: none; margin-top: 16px; border: 2px solid var(--accent); border-radius: 14px; padding: 16px;
-        background: var(--surface);
-      }
-      .batt-result.show { display: block; }
-      .batt-result .br-main { font-size: 1.25rem; font-weight: 800; line-height: 1.4; font-variant-numeric: tabular-nums; }
-      .batt-result .br-main span { font-size: 0.9rem; color: var(--ink-soft); font-weight: 600; }
-      .batt-result dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 14px; margin: 12px 0 0; font-size: 0.93rem; }
-      .batt-result dt { color: var(--ink-soft); }
-      .batt-result dd { margin: 0; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
-      .batt-judgement {
-        margin-top: 14px; border-radius: 12px; padding: 13px 14px;
-        font-size: 0.93rem; line-height: 1.6; background: var(--surface-2); border: 1px solid var(--line);
-      }
-      .batt-judgement strong { display: block; font-size: 1rem; line-height: 1.45; margin-bottom: 2px; }
-      .batt-judgement.ok { border: 2px solid var(--good); }
-      .batt-judgement.warn { border: 2px solid #c98a04; }
-      .batt-judgement.danger { border: 2px solid var(--bad); }
-      .batt-judgement .half-flag { margin: 8px 0 0; font-weight: 700; line-height: 1.55; }
-      .batt-judgement.danger .half-flag { color: var(--bad); }
-      .batt-varies { margin: 12px 0 0; color: var(--ink-soft); font-size: 0.86rem; line-height: 1.6; }
-      .batt-varies strong { color: var(--ink); }
-      .batt-history-list .bh-judge { font-weight: 700; }
-      .batt-error { display: none; margin-top: 12px; color: var(--bad); font-size: 0.9rem; font-weight: 700; line-height: 1.55; }
-      .batt-error.show { display: block; }
-      .batt-history { margin-top: 20px; }
-      .batt-history h3 { margin: 0 0 8px; font-size: 0.95rem; }
-      .batt-history-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-      .batt-history-list li {
-        background: var(--surface-2); border-radius: 12px; padding: 11px 13px; font-size: 0.88rem; line-height: 1.55;
-        font-variant-numeric: tabular-nums;
-      }
-      .batt-history-list li strong { font-size: 0.95rem; }
-      .batt-history-list .bh-sub { color: var(--ink-soft); }
-      .batt-clear { margin-top: 10px; }
-      .batt-empty { color: var(--ink-soft); font-size: 0.88rem; margin: 0; }
       .visually-hidden {
         position: absolute; width: 1px; height: 1px;
         overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
@@ -596,56 +538,6 @@
         <p class="hint">寝るときに画面の明るさが気になる場合は、こちらで画面全体を真っ黒にできます。アラームはセットされたまま、画面スリープ防止もそのまま維持されます。</p>
         <button type="button" class="btn-blackout" id="blackoutBtn">画面を暗くする</button>
         <p class="blackout-note"><strong>これは本当の画面オフではありません。</strong>ページは前面に表示されたまま、画面もついたままです。ただ、表示を真っ黒にすることで発光を抑えます。特に有機EL（OLED）の画面では黒い部分がほとんど光らないため、光がかなり減ります。液晶（LCD）ではバックライトが残るため、暗さの効果は小さめです。真っ黒な画面を<strong>タップすると、すぐに通常の画面に戻ります</strong>。アラームの時刻になると、暗転は自動で解除されて鳴動・文字入力画面が表示されます。画面をつけたままになるので、<strong>充電しながらの使用を推奨します</strong>。<br />暗転中は省電力のため、時計の毎秒表示やアニメーションを止め、アラーム時刻のチェックだけを最小限（約1秒に1回）続けます。戻ると通常表示に復帰します。<br /><strong>ページの外側のバーについて：</strong>暗転で真っ黒になるのはこのページの表示範囲だけです。画面の上下にあるアプリやブラウザ側のバー（Museアプリの枠、Safariのバーなど）は、Webページ側からは消したり黒くしたりできません。iPhoneで下の手順どおりホーム画面に追加し、Webアプリとして開くとブラウザのバーは減らせますが、ステータスバー（時計・電池の表示）やホームインジケーターは端末側の表示として残ることがあります。</p>
-      </section>
-
-      <section class="card" aria-labelledby="batteryHeading">
-        <h2 id="batteryHeading">バッテリー消費の目安を測る</h2>
-        <p class="hint">画面をつけたまま一晩置くと、どれくらい減るか——自分の端末の実測で把握できます。</p>
-        <div class="batt-note"><strong>このアプリはバッテリー残量や消費電力（W）を直接読めません。</strong>WebアプリにはiPhoneの残量％やワット数を取得する仕組みがないためです。代わりに、寝る前と起きた後に<strong>ご自身で確認した残量％を入力</strong>していただき、その差と時間から「1時間あたり何％減るか」と今後の見込みを計算します。数値は入力した％からの計算値で、端末から自動取得したものではありません。<br /><strong>減り方はスマホごとに大きく変わります。</strong>電池の容量、劣化の進み具合（最大容量の低下）、画面の明るさ、有機ELか液晶かといった画面の種類、電波の強さ、気温などで同じ使い方でも結果が違います。他の人の数値は目安にしかなりませんので、<strong>ご自分のスマホで一度測っておく</strong>のが確実です。計算はすべてこの端末の中で行い、外部へは送信しません。</div>
-        <div class="batt-session" id="battSessionNote" role="status">「画面を暗くする」を使うと、その開始時刻と終了（タップで戻った／アラームが鳴った）時刻が下の欄に自動で入ります。暗転を使わない場合は、時刻を手で合わせてください。残量％は、iPhoneの画面右上や設定アプリで確認した数字を入れてください。</div>
-        <div class="batt-grid">
-          <div class="batt-field">
-            <label class="field-label" for="battStartPct">開始時の残量（%）</label>
-            <input type="number" id="battStartPct" min="0" max="100" step="1" inputmode="numeric" placeholder="例：82" />
-          </div>
-          <div class="batt-field">
-            <label class="field-label" for="battEndPct">終了時の残量（%）</label>
-            <input type="number" id="battEndPct" min="0" max="100" step="1" inputmode="numeric" placeholder="例：66" />
-          </div>
-          <div class="batt-field">
-            <label class="field-label" for="battStartTime">開始時刻</label>
-            <input type="datetime-local" id="battStartTime" />
-          </div>
-          <div class="batt-field">
-            <label class="field-label" for="battEndTime">終了時刻</label>
-            <input type="datetime-local" id="battEndTime" />
-          </div>
-        </div>
-        <button type="button" class="btn-calc" id="battCalcBtn">計算して記録する</button>
-        <p class="batt-error" id="battError" role="alert"></p>
-        <div class="batt-result" id="battResult" aria-live="polite">
-          <div class="br-main" id="battResultMain">—</div>
-          <dl>
-            <dt>経過時間</dt><dd id="battElapsed">—</dd>
-            <dt>使った量</dt><dd id="battUsed">—</dd>
-            <dt>1時間あたり</dt><dd id="battPerHour">—</dd>
-            <dt>6時間なら</dt><dd id="battProj6">—</dd>
-            <dt>8時間なら</dt><dd id="battProj8">—</dd>
-            <dt>10時間なら</dt><dd id="battProj10">—</dd>
-          </dl>
-          <div class="batt-judgement" id="battJudgement">
-            <strong id="battJudgementTitle">—</strong>
-            <span id="battJudgementText">—</span>
-            <p class="half-flag" id="battHalfFlag" hidden></p>
-          </div>
-          <p class="batt-varies">見込みは今回の減り方をそのまま延ばした単純計算です。<strong>なぜ人によって違うのか：</strong>電池の容量が大きい機種ほど同じ消費でも％の減りは小さく、劣化が進んだ電池は容量自体が減っているため％が早く減ります。画面の明るさが高いほど、また液晶（バックライトが常時点く）では有機ELより消費が増えがちです。電波が弱い場所では電波を探すために余分に電力を使い、寒い場所では電池の働きが一時的に弱くなります。充電しながら測ると減り方が小さく出るため、消費を知りたいときは充電なしで測ってください（ただし電池切れにはご注意ください）。</p>
-        </div>
-        <div class="batt-history">
-          <h3>最近の測定（この端末にだけ保存）</h3>
-          <p class="batt-empty" id="battHistoryEmpty">まだ測定がありません。まずは一晩、開始％と終了％を入れて計算してみてください。</p>
-          <ul class="batt-history-list" id="battHistoryList"></ul>
-          <button type="button" class="btn-small batt-clear" id="battClearBtn" hidden>測定履歴を消す</button>
-        </div>
       </section>
 
       <section class="card" aria-labelledby="listHeading">
@@ -830,28 +722,6 @@
         var ringLate = document.getElementById("ringLate");
         var blackoutBtn = document.getElementById("blackoutBtn");
         var blackoutOverlay = document.getElementById("blackoutOverlay");
-        var battStartPctEl = document.getElementById("battStartPct");
-        var battEndPctEl = document.getElementById("battEndPct");
-        var battStartTimeEl = document.getElementById("battStartTime");
-        var battEndTimeEl = document.getElementById("battEndTime");
-        var battCalcBtn = document.getElementById("battCalcBtn");
-        var battErrorEl = document.getElementById("battError");
-        var battResultEl = document.getElementById("battResult");
-        var battResultMain = document.getElementById("battResultMain");
-        var battElapsedEl = document.getElementById("battElapsed");
-        var battUsedEl = document.getElementById("battUsed");
-        var battPerHourEl = document.getElementById("battPerHour");
-        var battProj6El = document.getElementById("battProj6");
-        var battProj8El = document.getElementById("battProj8");
-        var battProj10El = document.getElementById("battProj10");
-        var battHistoryList = document.getElementById("battHistoryList");
-        var battHistoryEmpty = document.getElementById("battHistoryEmpty");
-        var battClearBtn = document.getElementById("battClearBtn");
-        var battSessionNote = document.getElementById("battSessionNote");
-        var battJudgementEl = document.getElementById("battJudgement");
-        var battJudgementTitle = document.getElementById("battJudgementTitle");
-        var battJudgementText = document.getElementById("battJudgementText");
-        var battHalfFlag = document.getElementById("battHalfFlag");
         var wakeStatus = document.getElementById("wakeStatus");
         var wakeStatusTitle = document.getElementById("wakeStatusTitle");
         var wakeStatusText = document.getElementById("wakeStatusText");
@@ -884,8 +754,6 @@
         var previewDone = false;
         var testDone = false;
         var blackoutActive = false;
-        var blackoutEnteredAt = null;
-        var blackoutExitedAt = null;
         var tickTimerId = null;
         var wakeState = "off"; /* off | active | unsupported | failed */
 
@@ -1514,170 +1382,6 @@
         });
         window.addEventListener("pageshow", onReturnToForeground);
         window.addEventListener("focus", onReturnToForeground);
-        /* ---------- バッテリー測定（入力％から計算・自動取得はしない） ---------- */
-        var BATTERY_KEY = "typing-alarm-battery-v1";
-        var batteryHistory = [];
-        function toLocalInputValue(d) {
-          if (!d) return "";
-          var x = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
-          return x.toISOString().slice(0, 16);
-        }
-        function fmtBattWhen(iso) {
-          var d = new Date(iso);
-          if (isNaN(d.getTime())) return "—";
-          return (d.getMonth() + 1) + "/" + d.getDate() + " " + fmtHM(d);
-        }
-        function fmtHours(h) {
-          if (h < 1) return Math.round(h * 60) + "分";
-          var hh = Math.floor(h); var mm = Math.round((h - hh) * 60);
-          if (mm === 60) { hh += 1; mm = 0; }
-          return mm ? hh + "時間" + mm + "分" : hh + "時間";
-        }
-        function fmtPct(v) {
-          return (Math.round(v * 10) / 10).toString().replace(/\.0$/, "") + "%";
-        }
-        function loadBatteryHistory() {
-          try {
-            var raw = localStorage.getItem(BATTERY_KEY);
-            if (raw) {
-              var arr = JSON.parse(raw);
-              if (Object.prototype.toString.call(arr) === "[object Array]") {
-                batteryHistory = arr.filter(function (m) { return m && typeof m.perHour === "number" && m.startIso && m.endIso; }).slice(0, 5);
-              }
-            }
-          } catch (e) { batteryHistory = []; }
-        }
-        function saveBatteryHistory() {
-          try { localStorage.setItem(BATTERY_KEY, JSON.stringify(batteryHistory.slice(0, 5))); } catch (e) {}
-        }
-        function battJudge(proj8) {
-          /* 判定は「8時間の見込み」で行う：20%以下=比較的安心 / 20%超〜35%=減りが目立つ / 35%超=充電を強く推奨 */
-          if (proj8 <= 20) {
-            return {
-              level: "ok",
-              short: "比較的安心",
-              title: "判定：比較的安心な減り方です",
-              text: "8時間で約" + fmtPct(proj8) + "の見込みです。満タン（100%）で寝れば、朝には約" + Math.max(0, Math.round(100 - proj8)) + "%残る計算になります。一晩で大きく減る心配は小さめです。"
-            };
-          }
-          if (proj8 <= 35) {
-            return {
-              level: "warn",
-              short: "減りが目立つ",
-              title: "判定：減りが目立つペースです",
-              text: "8時間で約" + fmtPct(proj8) + "の見込みです。満タンで寝ても朝には約" + Math.max(0, Math.round(100 - proj8)) + "%まで減る計算です。使えないほどではありませんが、寝る前の残量が少ない日は、充電しながら使う方が安心です。"
-            };
-          }
-          return {
-            level: "danger",
-            short: "充電を強く推奨",
-            title: "判定：充電しながらの使用を強くおすすめします",
-            text: "8時間で約" + fmtPct(proj8) + "の見込みです。満タンで寝ても朝には約" + Math.max(0, Math.round(100 - proj8)) + "%まで減る計算で、一晩で大きく減ります。残量が少ない日は電池切れの心配があるため、就寝中は充電ケーブルをつないでください。"
-          };
-        }
-        function battHalfFlagText(proj8) {
-          if (proj8 >= 50) return "⚠ 注意：8時間で半分以上（約" + fmtPct(proj8) + "）減る見込みです。満タンで寝ても、朝には半分以下になっている計算です。";
-          if (proj8 >= 40) return "⚠ 注意：8時間の見込み（約" + fmtPct(proj8) + "）が、電池の半分（50%）に近づいています。満タンで寝ても朝には半分近くまで減る計算です。";
-          return "";
-        }
-        function renderBatteryHistory() {
-          if (!battHistoryList) return;
-          battHistoryList.innerHTML = "";
-          battHistoryEmpty.hidden = batteryHistory.length > 0;
-          battClearBtn.hidden = batteryHistory.length === 0;
-          batteryHistory.forEach(function (m) {
-            var proj8 = m.perHour * 8;
-            var j = battJudge(proj8);
-            var li = document.createElement("li");
-            var strong = document.createElement("strong");
-            strong.textContent = "1時間あたり 約" + fmtPct(m.perHour) + " 消費";
-            li.appendChild(strong);
-            li.appendChild(document.createElement("br"));
-            var sub = document.createElement("span");
-            sub.className = "bh-sub";
-            sub.textContent = fmtBattWhen(m.startIso) + "（" + m.startPct + "%）→ " + fmtBattWhen(m.endIso) + "（" + m.endPct + "%）・" +
-              fmtHours(m.elapsedHours) + "で " + fmtPct(m.usedPct) + " 使用 ・ 8時間なら約" + fmtPct(proj8);
-            li.appendChild(sub);
-            li.appendChild(document.createElement("br"));
-            var judge = document.createElement("span");
-            judge.className = "bh-judge";
-            var half = battHalfFlagText(proj8);
-            judge.textContent = "8時間の判定：" + j.short + (half ? " ／ 半分近くまで減る見込み" : "");
-            li.appendChild(judge);
-            battHistoryList.appendChild(li);
-          });
-        }
-        function showBattResult(m) {
-          battResultMain.innerHTML = "";
-          battResultMain.appendChild(document.createTextNode("1時間あたり 約" + fmtPct(m.perHour) + " "));
-          var span = document.createElement("span");
-          span.textContent = "のペースでした";
-          battResultMain.appendChild(span);
-          battElapsedEl.textContent = fmtHours(m.elapsedHours);
-          battUsedEl.textContent = m.startPct + "% → " + m.endPct + "%（" + fmtPct(m.usedPct) + "）";
-          battPerHourEl.textContent = "約" + fmtPct(m.perHour);
-          battProj6El.textContent = "約" + fmtPct(m.perHour * 6);
-          battProj8El.textContent = "約" + fmtPct(m.perHour * 8);
-          battProj10El.textContent = "約" + fmtPct(m.perHour * 10);
-          var proj8 = m.perHour * 8;
-          var j = battJudge(proj8);
-          if (battJudgementEl && battJudgementTitle && battJudgementText) {
-            battJudgementEl.classList.remove("ok", "warn", "danger");
-            battJudgementEl.classList.add(j.level);
-            battJudgementTitle.textContent = j.title + "（8時間で約" + fmtPct(proj8) + "）";
-            battJudgementText.textContent = j.text + "この判定は8時間の見込みだけを基準にした目安です。実際の減り方は、その日の明るさ・電波・気温や電池の状態でも変わります。";
-            var half = battHalfFlagText(proj8);
-            if (battHalfFlag) {
-              if (half) { battHalfFlag.textContent = half; battHalfFlag.hidden = false; }
-              else { battHalfFlag.textContent = ""; battHalfFlag.hidden = true; }
-            }
-          }
-          battResultEl.classList.add("show");
-        }
-        function updateBattSessionNote() {
-          if (!battSessionNote) return;
-          if (blackoutEnteredAt) {
-            var txt = "直近の暗転： " + fmtBattWhen(blackoutEnteredAt.toISOString()) + " に開始";
-            if (blackoutExitedAt) txt += " → " + fmtBattWhen(blackoutExitedAt.toISOString()) + " に終了。その時刻を下の欄に入れました。開始％と終了％を入れて計算してください。";
-            else if (blackoutActive) txt += "（暗転中）。タップで戻るかアラームが鳴ると終了時刻が入ります。";
-            else txt += "。";
-            battSessionNote.textContent = txt;
-          }
-        }
-        function onBattCalc() {
-          battErrorEl.textContent = ""; battErrorEl.classList.remove("show");
-          function fail(msg) { battErrorEl.textContent = msg; battErrorEl.classList.add("show"); }
-          var startPct = parseFloat(battStartPctEl.value);
-          var endPct = parseFloat(battEndPctEl.value);
-          var startVal = battStartTimeEl.value; var endVal = battEndTimeEl.value;
-          if (isNaN(startPct) || isNaN(endPct)) { fail("開始時と終了時の残量（%）を両方入れてください。iPhoneの画面で確認した数字です。"); return; }
-          if (startPct < 0 || startPct > 100 || endPct < 0 || endPct > 100) { fail("残量は0〜100%の範囲で入れてください。"); return; }
-          if (!startVal || !endVal) { fail("開始時刻と終了時刻を両方入れてください。暗転を使った場合は自動で入ります。"); return; }
-          var startD = new Date(startVal); var endD = new Date(endVal);
-          if (isNaN(startD.getTime()) || isNaN(endD.getTime()) || endD <= startD) { fail("終了時刻は開始時刻より後にしてください。"); return; }
-          var elapsedHours = (endD - startD) / 3600000;
-          if (elapsedHours < 0.08) { fail("時間が短すぎます（5分以上あけてください）。短時間では％の変化が読み取りにくく、誤差が大きくなります。"); return; }
-          var usedPct = startPct - endPct;
-          if (usedPct < 0) { fail("終了時の方が残量が多くなっています。充電していた場合は消費として測れません。充電なしの期間で測ってください。"); return; }
-          if (usedPct === 0) { fail("残量が減っていませんでした。この期間では1時間あたりの消費を計算できません（充電中だった可能性があります）。"); return; }
-          var perHour = usedPct / elapsedHours;
-          var m = {
-            startPct: startPct, endPct: endPct,
-            startIso: startD.toISOString(), endIso: endD.toISOString(),
-            elapsedHours: Math.round(elapsedHours * 100) / 100,
-            usedPct: usedPct, perHour: Math.round(perHour * 100) / 100,
-            createdAt: new Date().toISOString()
-          };
-          batteryHistory.unshift(m);
-          batteryHistory = batteryHistory.slice(0, 5);
-          saveBatteryHistory(); renderBatteryHistory(); showBattResult(m);
-        }
-        if (battCalcBtn) battCalcBtn.addEventListener("click", onBattCalc);
-        if (battClearBtn) battClearBtn.addEventListener("click", function () {
-          batteryHistory = []; saveBatteryHistory(); renderBatteryHistory();
-          battResultEl.classList.remove("show");
-        });
-
         /* ---------- 画面を暗くする（疑似画面オフ） ---------- */
         /* 暗転中はブラウザ側の枠（theme-color が効く範囲）も黒に寄せ、戻るときに復帰させる */
         function setThemeColorBlack(on) {
@@ -1697,16 +1401,10 @@
         function enterBlackout() {
           if (ringing) return;
           blackoutActive = true;
-          blackoutEnteredAt = new Date();
-          blackoutExitedAt = null;
           document.documentElement.classList.add("is-blackout");
           document.body.classList.add("is-blackout");
           setThemeColorBlack(true);
           blackoutOverlay.classList.add("show");
-          /* バッテリー測定：開始時刻を自動入力（％は本人が後で入れる） */
-          if (battStartTimeEl) battStartTimeEl.value = toLocalInputValue(blackoutEnteredAt);
-          if (battEndTimeEl) battEndTimeEl.value = "";
-          updateBattSessionNote();
           /* 省電力：間隔を広げ、tick側でもDOM更新を止める */
           setTickIntervalMs(1000);
           /* アラームは有効なまま。画面保持も維持する */
@@ -1717,13 +1415,10 @@
         function exitBlackout() {
           if (!blackoutActive) return;
           blackoutActive = false;
-          blackoutExitedAt = new Date();
           document.documentElement.classList.remove("is-blackout");
           document.body.classList.remove("is-blackout");
           setThemeColorBlack(false);
           blackoutOverlay.classList.remove("show");
-          if (battEndTimeEl && blackoutExitedAt) battEndTimeEl.value = toLocalInputValue(blackoutExitedAt);
-          updateBattSessionNote();
           /* 通常表示へ復帰：更新間隔を戻し、即座に時計を合わせる */
           setTickIntervalMs(250);
           try { if (document.activeElement === blackoutOverlay) blackoutOverlay.blur(); } catch (e) {}
@@ -1949,11 +1644,6 @@
 
         /* ---------- 初期化 ---------- */
         loadState();
-        loadBatteryHistory();
-        renderBatteryHistory();
-        /* 時刻の初期値：開始は今、終了は明朝の目安として空欄ではなく入力しやすくする（上書き可）。
-           ただし暗転で自動入力された場合はそちらが優先される。 */
-        if (battStartTimeEl && !battStartTimeEl.value) battStartTimeEl.value = toLocalInputValue(new Date());
         syncSegUI();
         updateVolumeUI();
         renderAlarms();
